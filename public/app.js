@@ -30,7 +30,17 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     pickItemsList: [],
     pickSelectedIds: {},
     preselectedAlbumId: '',
-    activeLightboxPost: null
+    activeLightboxPost: null,
+    albumModal: {
+      isOpen: false,
+      albumId: '',
+      album: null,
+      filterType: 'ALL',
+      posts: [],
+      offset: 0,
+      hasMore: false,
+      totalFiltered: 0
+    }
   };
 
   /* =========================================================
@@ -378,7 +388,6 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     renderDailyShortcuts();
     renderFeaturedShowcase();
     renderAlbumsSection();
-    renderActiveAlbumBanner();
     populateAlbumSelects();
     renderGallery(res.totalFiltered || 0);
   }
@@ -503,6 +512,63 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       '<img src="' + escapeHtml(previewUrl) + '" alt="' + escapeHtml(post.judul) + '" onerror="handleMediaImgError(this, \'' + escapeHtml(post.driveFileId) + '\', \'' + escapeHtml(post.thumbUrl) + '\', \'' + escapeHtml(post.tipeMedia) + '\')">';
   }
 
+  function buildMomentCardHtml(p, showAlbumChip) {
+    var isVideo = p.tipeMedia === 'VIDEO';
+    var imgUrl = isVideo ? p.thumbUrl : p.photoUrl;
+    var favClass = p.isFavorited ? ' favorited' : '';
+
+    var playOverlay = isVideo
+      ? '<div class="video-play-overlay"><div class="play-circle-svg"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></div></div>'
+      : '';
+
+    var deleteBtnHtml = p.canDelete
+      ? '<button type="button" class="card-icon-btn delete-btn" title="Hapus momen" onclick="openLightboxForDelete(\'' + escapeHtml(p.idPost) + '\')">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+        '</button>'
+      : '';
+
+    var storyHtml = p.cerita
+      ? '<p class="moment-story">' + escapeHtml(p.cerita) + '</p>'
+      : '';
+
+    var albumChipHtml = (showAlbumChip && p.idAlbum && p.albumNama)
+      ? '<button type="button" class="moment-album-chip" onclick="selectAlbumFilter(\'' + escapeHtml(p.idAlbum) + '\')">' +
+          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
+          '<span>' + escapeHtml(p.albumNama) + '</span>' +
+        '</button>'
+      : '';
+
+    return (
+      '<article class="moment-card">' +
+        '<div class="moment-media-box" onclick="openLightboxById(\'' + escapeHtml(p.idPost) + '\')">' +
+          '<img src="' + escapeHtml(imgUrl) + '" alt="' + escapeHtml(p.judul) + '" loading="lazy" onerror="handleMediaImgError(this, \'' + escapeHtml(p.driveFileId) + '\', \'' + escapeHtml(p.thumbUrl) + '\', \'' + escapeHtml(p.tipeMedia) + '\')">' +
+          playOverlay +
+          '<span class="media-type-pill">' + (isVideo ? 'VIDEO' : 'FOTO') + '</span>' +
+        '</div>' +
+        '<div class="moment-body">' +
+          albumChipHtml +
+          '<h3 class="moment-title">' + escapeHtml(p.judul) + '</h3>' +
+          '<div class="moment-meta">' +
+            '<span>' + escapeHtml(p.lokasi || 'Dalam Perjalanan') + '</span>' +
+            '<span>•</span>' +
+            '<span>' + escapeHtml(p.tanggalPosting) + '</span>' +
+          '</div>' +
+          storyHtml +
+          '<div class="moment-footer">' +
+            '<span class="author-chip">' + escapeHtml(p.authorNama) + '</span>' +
+            '<div class="moment-actions">' +
+              '<button type="button" class="card-icon-btn' + favClass + '" onclick="handleToggleFavorite(\'' + escapeHtml(p.idPost) + '\')">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
+                '<span>' + p.favoriteCount + '</span>' +
+              '</button>' +
+              deleteBtnHtml +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
   function renderGallery(totalFiltered) {
     var grid = document.getElementById('galleryGrid');
     var empty = document.getElementById('galleryEmptyState');
@@ -529,62 +595,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     empty.classList.add('hidden');
     var html = '';
-
     for (var i = 0; i < appState.posts.length; i++) {
-      var p = appState.posts[i];
-      var isVideo = p.tipeMedia === 'VIDEO';
-      var imgUrl = isVideo ? p.thumbUrl : p.photoUrl;
-      var favClass = p.isFavorited ? ' favorited' : '';
-
-      var playOverlay = isVideo
-        ? '<div class="video-play-overlay"><div class="play-circle-svg"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></div></div>'
-        : '';
-
-      var deleteBtnHtml = p.canDelete
-        ? '<button type="button" class="card-icon-btn delete-btn" title="Hapus momen" onclick="openLightboxForDelete(\'' + escapeHtml(p.idPost) + '\')">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
-          '</button>'
-        : '';
-
-      var storyHtml = p.cerita
-        ? '<p class="moment-story">' + escapeHtml(p.cerita) + '</p>'
-        : '';
-
-      var albumChipHtml = (p.idAlbum && p.albumNama)
-        ? '<button type="button" class="moment-album-chip" onclick="selectAlbumFilter(\'' + escapeHtml(p.idAlbum) + '\')">' +
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
-            '<span>' + escapeHtml(p.albumNama) + '</span>' +
-          '</button>'
-        : '';
-
-      html +=
-        '<article class="moment-card">' +
-          '<div class="moment-media-box" onclick="openLightboxById(\'' + escapeHtml(p.idPost) + '\')">' +
-            '<img src="' + escapeHtml(imgUrl) + '" alt="' + escapeHtml(p.judul) + '" loading="lazy" onerror="handleMediaImgError(this, \'' + escapeHtml(p.driveFileId) + '\', \'' + escapeHtml(p.thumbUrl) + '\', \'' + escapeHtml(p.tipeMedia) + '\')">' +
-            playOverlay +
-            '<span class="media-type-pill">' + (isVideo ? 'VIDEO' : 'FOTO') + '</span>' +
-          '</div>' +
-          '<div class="moment-body">' +
-            albumChipHtml +
-            '<h3 class="moment-title">' + escapeHtml(p.judul) + '</h3>' +
-            '<div class="moment-meta">' +
-              '<span>' + escapeHtml(p.lokasi || 'Dalam Perjalanan') + '</span>' +
-              '<span>•</span>' +
-              '<span>' + escapeHtml(p.tanggalPosting) + '</span>' +
-            '</div>' +
-            storyHtml +
-            '<div class="moment-footer">' +
-              '<span class="author-chip">' + escapeHtml(p.authorNama) + '</span>' +
-              '<div class="moment-actions">' +
-                '<button type="button" class="card-icon-btn' + favClass + '" onclick="handleToggleFavorite(\'' + escapeHtml(p.idPost) + '\')">' +
-                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
-                  '<span>' + p.favoriteCount + '</span>' +
-                '</button>' +
-                deleteBtnHtml +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</article>';
+      html += buildMomentCardHtml(appState.posts[i], true);
     }
 
     grid.innerHTML = html;
@@ -712,7 +724,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
      UPLOAD FOTO / VIDEO (KOMPRESI FOTO OTOMATIS + BATAS 20 MB)
      ========================================================= */
   function openUploadModal(preselectedAlbumId) {
-    appState.preselectedAlbumId = (typeof preselectedAlbumId === 'string') ? preselectedAlbumId : (appState.filterAlbumId || '');
+    var fallbackAlb = appState.albumModal.isOpen ? appState.albumModal.albumId : '';
+    appState.preselectedAlbumId = (typeof preselectedAlbumId === 'string') ? preselectedAlbumId : fallbackAlb;
     resetUploadModalState();
     populateAlbumSelects();
     var sel = document.getElementById('postAlbumSelect');
@@ -977,6 +990,9 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           appState.shortcutDate = appState.todayStr || '';
           appState.offset = 0;
           fetchDashboardData(false);
+          if (appState.albumModal.isOpen) {
+            fetchAlbumModalData(false);
+          }
         }
 
         if (failedItems.length === 0) {
@@ -1047,6 +1063,12 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     for (var i = 0; i < appState.posts.length; i++) {
       if (appState.posts[i].idPost === postId) {
         return appState.posts[i];
+      }
+    }
+    var agPosts = (appState.albumModal && appState.albumModal.posts) || [];
+    for (var k = 0; k < agPosts.length; k++) {
+      if (agPosts[k].idPost === postId) {
+        return agPosts[k];
       }
     }
     for (var j = 0; j < appState.dailyShortcuts.length; j++) {
@@ -1291,7 +1313,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
         // Sinkronkan ke seluruh state lokal & bersihkan cache agar akurat
         appState.cache = {};
-        var lists = [appState.posts, appState.dailyShortcuts];
+        var agPosts = (appState.albumModal && appState.albumModal.posts) || [];
+        var lists = [appState.posts, agPosts, appState.dailyShortcuts];
         for (var l = 0; l < lists.length; l++) {
           for (var i = 0; i < lists[l].length; i++) {
             if (lists[l][i].idPost === postId) {
@@ -1312,6 +1335,9 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
         appState.offset = 0;
         fetchDashboardData(false);
+        if (appState.albumModal.isOpen) {
+          fetchAlbumModalData(false);
+        }
       })
       .withFailureHandler(function(err) {
         showToast('Gagal menyimpan favorit: ' + (err.message || err), true);
@@ -1353,6 +1379,9 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           appState.cache = {};
           appState.offset = 0;
           fetchDashboardData(false);
+          if (appState.albumModal.isOpen) {
+            fetchAlbumModalData(false);
+          }
           showToast('Momen berhasil dihapus.');
         } else {
           cancelDeleteConfirm();
@@ -1387,7 +1416,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var alb = list[i];
-      var isActive = appState.filterAlbumId === alb.idAlbum;
+      var isActive = appState.albumModal.isOpen && appState.albumModal.albumId === alb.idAlbum;
       var coverHtml = '';
 
       if (alb.coverPost) {
@@ -1422,80 +1451,199 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     grid.innerHTML = html;
   }
 
-  function renderActiveAlbumBanner() {
-    var banner = document.getElementById('activeAlbumBanner');
-    var alb = appState.activeAlbum;
+  function selectAlbumFilter(albumId) {
+    openAlbumGalleryModal(albumId);
+  }
 
-    if (!appState.filterAlbumId || !alb) {
-      banner.classList.add('hidden');
+  function openAlbumGalleryModal(albumId) {
+    if (!albumId) {
+      return;
+    }
+    var st = appState.albumModal;
+    st.isOpen = true;
+    st.albumId = albumId;
+    st.filterType = 'ALL';
+    st.posts = [];
+    st.offset = 0;
+    st.hasMore = false;
+    st.totalFiltered = 0;
+
+    // Cari metadata awal dari list agar header modal langsung terisi
+    var initialAlb = null;
+    for (var i = 0; i < appState.albums.length; i++) {
+      if (appState.albums[i].idAlbum === albumId) {
+        initialAlb = appState.albums[i];
+        break;
+      }
+    }
+    st.album = initialAlb;
+
+    updateAlbumModalHeaderUI();
+    updateAlbumModalFilterChips();
+    cancelDeleteActiveAlbum();
+
+    document.getElementById('agGalleryGrid').innerHTML = '';
+    document.getElementById('agEmptyState').classList.add('hidden');
+    document.getElementById('agLoadMoreWrap').classList.add('hidden');
+    document.getElementById('agResultMeta').textContent = 'Memuat foto & video dalam album...';
+
+    document.getElementById('albumGalleryModal').classList.remove('hidden');
+    renderAlbumsSection();
+    fetchAlbumModalData(false);
+  }
+
+  function closeAlbumGalleryModal() {
+    appState.albumModal.isOpen = false;
+    appState.albumModal.albumId = '';
+    appState.albumModal.posts = [];
+    document.getElementById('albumGalleryModal').classList.add('hidden');
+    renderAlbumsSection();
+  }
+
+  function updateAlbumModalHeaderUI() {
+    var alb = appState.albumModal.album;
+    if (!alb) {
+      document.getElementById('agModalMeta').textContent = 'Album Perjalanan';
+      document.getElementById('agModalTitle').textContent = 'Memuat Album...';
+      document.getElementById('agModalDesc').textContent = '';
+      document.getElementById('agDeleteBtn').classList.add('hidden');
       return;
     }
 
-    document.getElementById('activeAlbumMeta').textContent =
+    document.getElementById('agModalMeta').textContent =
       'Album oleh ' + alb.authorNama + ' • ' + alb.photoCount + ' Foto, ' + alb.videoCount + ' Video';
-    document.getElementById('activeAlbumTitle').textContent = alb.namaAlbum;
-    document.getElementById('activeAlbumDesc').textContent = alb.deskripsi || 'Menampilkan seluruh foto dan video di dalam album ini.';
+    document.getElementById('agModalTitle').textContent = alb.namaAlbum;
+    document.getElementById('agModalDesc').textContent = alb.deskripsi || 'Menampilkan seluruh foto dan video di dalam album ini.';
 
-    var delBtn = document.getElementById('activeAlbumDeleteBtn');
+    var delBtn = document.getElementById('agDeleteBtn');
     if (alb.canDelete) {
       delBtn.classList.remove('hidden');
     } else {
       delBtn.classList.add('hidden');
     }
-    cancelDeleteActiveAlbum();
-
-    banner.classList.remove('hidden');
   }
 
-  function populateAlbumSelects() {
-    var targets = [
-      { id: 'postAlbumSelect', emptyLabel: 'Tanpa Album (Galeri Umum)' },
-      { id: 'lbAlbumSelect', emptyLabel: 'Tanpa Album' }
-    ];
-    var list = appState.albums || [];
-
-    for (var t = 0; t < targets.length; t++) {
-      var sel = document.getElementById(targets[t].id);
-      if (!sel) {
-        continue;
+  function updateAlbumModalFilterChips() {
+    var chips = document.querySelectorAll('.ag-filter-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var val = chips[i].getAttribute('data-ag-filter');
+      if (val === appState.albumModal.filterType) {
+        chips[i].classList.add('active');
+      } else {
+        chips[i].classList.remove('active');
       }
-      var currentVal = sel.value;
-      sel.innerHTML = '';
-
-      var defOpt = document.createElement('option');
-      defOpt.value = '';
-      defOpt.textContent = targets[t].emptyLabel;
-      sel.appendChild(defOpt);
-
-      for (var i = 0; i < list.length; i++) {
-        var opt = document.createElement('option');
-        opt.value = list[i].idAlbum;
-        opt.textContent = list[i].namaAlbum + ' (' + list[i].itemCount + ')';
-        sel.appendChild(opt);
-      }
-      sel.value = currentVal;
     }
   }
 
-  function selectAlbumFilter(albumId) {
-    if (appState.filterAlbumId === albumId) {
-      appState.filterAlbumId = '';
+  function setAlbumModalFilter(filterName) {
+    appState.albumModal.filterType = filterName;
+    appState.albumModal.offset = 0;
+    updateAlbumModalFilterChips();
+    fetchAlbumModalData(false);
+  }
+
+  function loadMoreAlbumModalPosts() {
+    if (!appState.albumModal.hasMore) {
+      return;
+    }
+    fetchAlbumModalData(true);
+  }
+
+  function fetchAlbumModalData(appendMode) {
+    var st = appState.albumModal;
+    if (!st.isOpen || !st.albumId) {
+      return;
+    }
+    var targetOffset = appendMode ? st.offset : 0;
+    var lmBtn = document.getElementById('agLoadMoreBtn');
+    if (appendMode && lmBtn) {
+      lmBtn.disabled = true;
+      lmBtn.textContent = 'Memuat...';
     } else {
-      appState.filterAlbumId = albumId;
+      document.getElementById('agResultMeta').textContent = 'Memuat isi album...';
     }
-    appState.offset = 0;
-    fetchDashboardData(false);
-    scrollToSection('sectionGaleri');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (lmBtn) {
+          lmBtn.disabled = false;
+          lmBtn.textContent = 'Muat Lebih Banyak';
+        }
+        if (!st.isOpen) {
+          return;
+        }
+        if (res && res.authError) {
+          closeAlbumGalleryModal();
+          handleLogout();
+          return;
+        }
+        if (!res || !res.ok) {
+          showToast((res && res.message) || 'Gagal memuat isi album.', true);
+          return;
+        }
+
+        if (res.activeAlbum) {
+          st.album = res.activeAlbum;
+          updateAlbumModalHeaderUI();
+        }
+        st.hasMore = Boolean(res.hasMore);
+        st.totalFiltered = res.totalFiltered || 0;
+        if (appendMode) {
+          st.posts = st.posts.concat(res.posts || []);
+        } else {
+          st.posts = res.posts || [];
+        }
+        st.offset = st.posts.length;
+        renderAlbumModalGallery();
+      })
+      .withFailureHandler(function(err) {
+        if (lmBtn) {
+          lmBtn.disabled = false;
+          lmBtn.textContent = 'Muat Lebih Banyak';
+        }
+        showToast('Gagal memuat album: ' + (err.message || err), true);
+      })
+      .getDashboardData(appState.token, {
+        filterAlbumId: st.albumId,
+        filterType: st.filterType,
+        limit: 12,
+        offset: targetOffset
+      });
   }
 
-  function clearAlbumFilter() {
-    appState.filterAlbumId = '';
-    appState.offset = 0;
-    fetchDashboardData(false);
+  function renderAlbumModalGallery() {
+    var st = appState.albumModal;
+    var grid = document.getElementById('agGalleryGrid');
+    var empty = document.getElementById('agEmptyState');
+    var loadWrap = document.getElementById('agLoadMoreWrap');
+    var meta = document.getElementById('agResultMeta');
+
+    meta.textContent = 'Menampilkan ' + st.posts.length + ' dari ' + st.totalFiltered + ' momen di album ini';
+
+    if (st.posts.length === 0) {
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      loadWrap.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    var html = '';
+    for (var i = 0; i < st.posts.length; i++) {
+      html += buildMomentCardHtml(st.posts[i], false);
+    }
+    grid.innerHTML = html;
+
+    if (st.hasMore) {
+      loadWrap.classList.remove('hidden');
+    } else {
+      loadWrap.classList.add('hidden');
+    }
   }
 
   function openUploadForActiveAlbum() {
-    openUploadModal(appState.filterAlbumId || '');
+    var targetId = appState.albumModal.isOpen ? appState.albumModal.albumId : '';
+    openUploadModal(targetId);
   }
 
   function openAlbumModal() {
@@ -1541,10 +1689,13 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         if (res && res.ok) {
           closeAlbumModal();
           appState.cache = {};
-          appState.filterAlbumId = res.album ? res.album.idAlbum : '';
           appState.offset = 0;
           fetchDashboardData(false);
           showToast(res.message || 'Album berhasil dibuat!');
+          if (res.album && res.album.idAlbum) {
+            appState.albums.unshift(res.album);
+            openAlbumGalleryModal(res.album.idAlbum);
+          }
         } else {
           alertBox.textContent = (res && res.message) || 'Gagal membuat album.';
           alertBox.classList.remove('hidden');
@@ -1591,6 +1742,9 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           appState.cache = {};
           appState.offset = 0;
           fetchDashboardData(false);
+          if (appState.albumModal.isOpen) {
+            fetchAlbumModalData(false);
+          }
           showToast(res.message || 'Album diperbarui.');
         } else {
           showToast((res && res.message) || 'Gagal memperbarui album.', true);
@@ -1605,7 +1759,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   }
 
   function openPickMediaModal() {
-    if (!appState.filterAlbumId) {
+    var targetAlbumId = appState.albumModal.isOpen ? appState.albumModal.albumId : '';
+    if (!targetAlbumId) {
       return;
     }
     appState.pickItemsList = [];
@@ -1617,7 +1772,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     toolbar.classList.add('hidden');
     footer.classList.add('hidden');
 
-    var albTitle = appState.activeAlbum ? appState.activeAlbum.namaAlbum : 'Album';
+    var albTitle = (appState.albumModal.album && appState.albumModal.album.namaAlbum) || 'Album';
     document.getElementById('pickMediaSub').textContent = 'Centang beberapa foto/video sekaligus untuk dimasukkan ke "' + albTitle + '"';
     body.innerHTML = '<div class="lb-video-loader"><div class="boot-orb"></div><span>Memuat daftar foto & video Anda...</span></div>';
     document.getElementById('pickMediaModal').classList.remove('hidden');
@@ -1651,7 +1806,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       .withFailureHandler(function(err) {
         body.innerHTML = '<div class="albums-empty-box">Gagal memuat: ' + escapeHtml(err.message || err) + '</div>';
       })
-      .getMyMomentsForAlbumPicker(appState.token, appState.filterAlbumId);
+      .getMyMomentsForAlbumPicker(appState.token, targetAlbumId);
   }
 
   function renderPickMediaRows() {
@@ -1720,7 +1875,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
   function submitPickMediaBatch() {
     var selectedIds = Object.keys(appState.pickSelectedIds || {});
-    if (!appState.filterAlbumId || selectedIds.length === 0) {
+    var targetAlbumId = appState.albumModal.isOpen ? appState.albumModal.albumId : '';
+    if (!targetAlbumId || selectedIds.length === 0) {
       return;
     }
     var subBtn = document.getElementById('pickBatchSubmitBtn');
@@ -1739,6 +1895,9 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           appState.cache = {};
           appState.offset = 0;
           fetchDashboardData(false);
+          if (appState.albumModal.isOpen) {
+            fetchAlbumModalData(false);
+          }
           showToast(res.message || 'Momen berhasil ditambahkan ke album.');
         } else {
           updatePickMediaCounter();
@@ -1749,24 +1908,24 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         updatePickMediaCounter();
         showToast('Kesalahan: ' + (err.message || err), true);
       })
-      .assignPostsToAlbumBatch(appState.token, selectedIds, appState.filterAlbumId);
+      .assignPostsToAlbumBatch(appState.token, selectedIds, targetAlbumId);
   }
 
   function askDeleteActiveAlbum() {
-    document.getElementById('activeAlbumDeleteBtn').classList.add('hidden');
-    document.getElementById('activeAlbumConfirmDelete').classList.remove('hidden');
+    document.getElementById('agDeleteBtn').classList.add('hidden');
+    document.getElementById('agConfirmDeleteBox').classList.remove('hidden');
   }
 
   function cancelDeleteActiveAlbum() {
-    var delBtn = document.getElementById('activeAlbumDeleteBtn');
-    var box = document.getElementById('activeAlbumConfirmDelete');
-    if (delBtn && appState.activeAlbum && appState.activeAlbum.canDelete) {
+    var delBtn = document.getElementById('agDeleteBtn');
+    var box = document.getElementById('agConfirmDeleteBox');
+    if (delBtn && appState.albumModal.album && appState.albumModal.album.canDelete) {
       delBtn.classList.remove('hidden');
     }
     if (box) {
       box.classList.add('hidden');
     }
-    var cBtn = document.getElementById('confirmDeleteAlbumBtn');
+    var cBtn = document.getElementById('agConfirmDeleteBtn');
     if (cBtn) {
       cBtn.disabled = false;
       cBtn.textContent = 'Ya, Hapus Album';
@@ -1774,21 +1933,23 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   }
 
   function confirmDeleteActiveAlbum() {
-    if (!appState.filterAlbumId) {
+    var targetAlbumId = appState.albumModal.albumId;
+    if (!targetAlbumId) {
       return;
     }
-    var btn = document.getElementById('confirmDeleteAlbumBtn');
+    var btn = document.getElementById('agConfirmDeleteBtn');
     btn.disabled = true;
     btn.textContent = 'Menghapus...';
 
     google.script.run
       .withSuccessHandler(function(res) {
         if (res && res.authError) {
+          closeAlbumGalleryModal();
           handleLogout();
           return;
         }
         if (res && res.ok) {
-          appState.filterAlbumId = '';
+          closeAlbumGalleryModal();
           appState.cache = {};
           appState.offset = 0;
           fetchDashboardData(false);
@@ -1802,7 +1963,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         cancelDeleteActiveAlbum();
         showToast('Gagal menghapus album: ' + (err.message || err), true);
       })
-      .deleteAlbum(appState.token, appState.filterAlbumId);
+      .deleteAlbum(appState.token, targetAlbumId);
   }
 
   /* =========================================================

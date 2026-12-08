@@ -429,38 +429,6 @@
 
       <!-- GALERI MOMEN PERJALANAN -->
       <section id="sectionGaleri" class="gallery-section" aria-label="Galeri Momen Perjalanan">
-        <!-- Banner Album Aktif (muncul saat membuka salah satu album) -->
-        <div id="activeAlbumBanner" class="active-album-banner hidden">
-          <div class="active-album-info">
-            <span class="showcase-eyebrow" id="activeAlbumMeta">Album Terpilih</span>
-            <h3 id="activeAlbumTitle" class="active-album-title">Nama Album</h3>
-            <p id="activeAlbumDesc" class="active-album-desc"></p>
-          </div>
-          <div class="active-album-actions">
-            <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Upload ke Album</span>
-            </button>
-            <button type="button" class="btn-outline-sm" onclick="openPickMediaModal()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
-              <span>Pilih dari Galeri</span>
-            </button>
-            <button type="button" id="activeAlbumDeleteBtn" class="btn-danger-outline hidden" onclick="askDeleteActiveAlbum()">
-              <span>Hapus Album</span>
-            </button>
-            <button type="button" class="btn-ghost-sm" onclick="clearAlbumFilter()">
-              <span>Semua Momen</span>
-            </button>
-          </div>
-          <div id="activeAlbumConfirmDelete" class="confirm-delete-box hidden" style="width:100%;">
-            <span>Yakin ingin menghapus album ini? Foto & video di dalamnya tetap aman di Galeri.</span>
-            <div class="confirm-btns">
-              <button type="button" class="btn-ghost-sm" onclick="cancelDeleteActiveAlbum()">Batal</button>
-              <button type="button" id="confirmDeleteAlbumBtn" class="btn-danger-solid" onclick="confirmDeleteActiveAlbum()">Ya, Hapus Album</button>
-            </div>
-          </div>
-        </div>
-
         <div class="gallery-toolbar">
           <div>
             <h2 class="section-heading">Galeri Momen</h2>
@@ -737,6 +705,78 @@
       <div id="pickMediaFooter" class="modal-footer-actions hidden" style="margin-top:14px;">
         <button type="button" class="btn-ghost-modal" onclick="closePickMediaModal()">Batal</button>
         <button type="button" id="pickBatchSubmitBtn" class="btn-primary-purple" onclick="submitPickMediaBatch()">Masukkan ke Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GALERI ISI ALBUM (TANPA SCROLL KE BAWAH) -->
+  <div id="albumGalleryModal" class="modal-overlay modal-layer-album hidden" role="dialog" aria-modal="true" aria-labelledby="agModalTitle">
+    <div class="modal-card modal-card-album-gallery">
+      <div class="modal-header">
+        <div>
+          <span class="showcase-eyebrow" id="agModalMeta">Album Perjalanan</span>
+          <h3 id="agModalTitle" style="font-size:1.3rem;">Nama Album</h3>
+          <p id="agModalDesc"></p>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Tutup modal galeri album" onclick="closeAlbumGalleryModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ag-toolbar">
+        <div class="filter-chip-group" role="group" aria-label="Filter isi album">
+          <button type="button" class="filter-chip ag-filter-chip active" data-ag-filter="ALL" onclick="setAlbumModalFilter('ALL')">Semua</button>
+          <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="PHOTO" onclick="setAlbumModalFilter('PHOTO')">Foto</button>
+          <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="VIDEO" onclick="setAlbumModalFilter('VIDEO')">Video</button>
+          <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="FAVORITE" onclick="setAlbumModalFilter('FAVORITE')">Favorit</button>
+        </div>
+
+        <div class="ag-actions">
+          <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Upload ke Album</span>
+          </button>
+          <button type="button" class="btn-outline-sm" onclick="openPickMediaModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Pilih dari Galeri</span>
+          </button>
+          <button type="button" id="agDeleteBtn" class="btn-danger-outline hidden" onclick="askDeleteActiveAlbum()">
+            <span>Hapus Album</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="agConfirmDeleteBox" class="confirm-delete-box hidden" style="margin-bottom:12px;">
+        <span>Yakin ingin menghapus album ini? Foto &amp; video di dalamnya tetap aman di Galeri utama.</span>
+        <div class="confirm-btns">
+          <button type="button" class="btn-ghost-sm" onclick="cancelDeleteActiveAlbum()">Batal</button>
+          <button type="button" id="agConfirmDeleteBtn" class="btn-danger-solid" onclick="confirmDeleteActiveAlbum()">Ya, Hapus Album</button>
+        </div>
+      </div>
+
+      <div class="ag-scroll-body">
+        <p id="agResultMeta" class="section-subheading" style="margin-bottom:12px;">Memuat isi album...</p>
+        <div id="agGalleryGrid" class="gallery-grid ag-grid"></div>
+
+        <div id="agEmptyState" class="empty-state hidden">
+          <div class="empty-icon-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h3>Album ini belum memiliki momen</h3>
+          <p>Unggah banyak foto/video baru atau pilih dari momen yang sudah ada.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">+ Upload ke Album</button>
+            <button type="button" class="btn-outline-sm" onclick="openPickMediaModal()">Pilih dari Galeri</button>
+          </div>
+        </div>
+
+        <div id="agLoadMoreWrap" class="load-more-wrap hidden">
+          <button type="button" id="agLoadMoreBtn" class="btn-outline-purple" onclick="loadMoreAlbumModalPosts()">Muat Lebih Banyak</button>
+        </div>
       </div>
     </div>
   </div>
