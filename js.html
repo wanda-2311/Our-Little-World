@@ -27,6 +27,7 @@
     videoBlobCache: {},
     lightboxLoadSeq: 0,
     pendingUploads: [],
+    processingFilesCount: 0,
     isBatchUploading: false,
     pickItemsList: [],
     pickSelectedIds: {},
@@ -69,6 +70,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function() {
+    bindUploadDropZone();
     var savedToken = getStoredToken();
     if (!savedToken) {
       showAuthView();
@@ -775,6 +777,7 @@
 
   function resetUploadModalState() {
     appState.pendingUploads = [];
+    appState.processingFilesCount = 0;
     appState.isBatchUploading = false;
     document.getElementById('uploadForm').reset();
     document.getElementById('uploadAlert').classList.add('hidden');
@@ -794,6 +797,10 @@
     var box = document.getElementById('uploadAlert');
     box.textContent = msg;
     box.classList.remove('hidden');
+    try {
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (e) {}
+    showToast(msg, true);
   }
 
   function cleanTitleFromFilename(fname) {
@@ -804,43 +811,108 @@
     return base.substring(0, 95);
   }
 
+  function bindUploadDropZone() {
+    var dz = document.getElementById('dropZoneArea');
+    if (!dz) {
+      return;
+    }
+    dz.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      dz.classList.add('is-dragover');
+    });
+    dz.addEventListener('dragleave', function() {
+      dz.classList.remove('is-dragover');
+    });
+    dz.addEventListener('drop', function(e) {
+      e.preventDefault();
+      dz.classList.remove('is-dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        processSelectedFileList(e.dataTransfer.files);
+      }
+    });
+  }
+
+  function detectMediaCategory(file) {
+    var mime = String((file && file.type) || '').toLowerCase();
+    var name = String((file && file.name) || '').toLowerCase();
+    if (mime.indexOf('image/') === 0) {
+      return { kind: 'PHOTO', mime: mime };
+    }
+    if (mime.indexOf('video/') === 0) {
+      return { kind: 'VIDEO', mime: mime };
+    }
+    if (/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(name)) {
+      var fallbackImgMime = /\.png$/i.test(name) ? 'image/png' : (/\.webp$/i.test(name) ? 'image/webp' : 'image/jpeg');
+      return { kind: 'PHOTO', mime: fallbackImgMime };
+    }
+    if (/\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(name)) {
+      var fallbackVidMime = /\.webm$/i.test(name) ? 'video/webm' : 'video/mp4';
+      return { kind: 'VIDEO', mime: fallbackVidMime };
+    }
+    return { kind: 'UNKNOWN', mime: mime };
+  }
+
+  function beginFileProcessing() {
+    appState.processingFilesCount += 1;
+    var btn = document.getElementById('uploadSubmitBtn');
+    if (btn && !appState.isBatchUploading) {
+      btn.disabled = true;
+      btn.textContent = 'Memproses file...';
+    }
+  }
+
+  function finishFileProcessing() {
+    appState.processingFilesCount = Math.max(0, appState.processingFilesCount - 1);
+    if (appState.processingFilesCount === 0 && !appState.isBatchUploading) {
+      var btn = document.getElementById('uploadSubmitBtn');
+      if (btn) {
+        btn.disabled = false;
+      }
+      renderUploadPreviewGrid();
+    }
+  }
+
   function handleFileSelect(ev) {
-    var files = ev.target.files;
+    var files = ev && ev.target ? ev.target.files : null;
     if (!files || !files.length) {
       return;
     }
+    processSelectedFileList(files);
+    try { ev.target.value = ''; } catch (e) {}
+  }
+
+  function processSelectedFileList(files) {
     document.getElementById('uploadAlert').classList.add('hidden');
 
     var skippedMessages = [];
     for (var i = 0; i < files.length; i++) {
       var file = files[i];
-      var isImage = file.type.indexOf('image/') === 0;
-      var isVideo = file.type.indexOf('video/') === 0;
+      var detected = detectMediaCategory(file);
 
-      if (!isImage && !isVideo) {
+      if (detected.kind === 'UNKNOWN') {
         skippedMessages.push(file.name + ' (format tidak didukung)');
         continue;
       }
 
-      if (isVideo) {
+      if (detected.kind === 'VIDEO') {
         if (file.size > MAX_VIDEO_BYTES) {
           var mb = (file.size / (1024 * 1024)).toFixed(1);
           skippedMessages.push(file.name + ' (' + mb + ' MB > batas 20 MB)');
           continue;
         }
-        prepareVideoUpload(file);
+        prepareVideoUpload(file, detected.mime);
       } else {
-        prepareCompressedPhotoUpload(file);
+        prepareCompressedPhotoUpload(file, detected.mime);
       }
     }
 
     if (skippedMessages.length > 0) {
       showUploadAlert('Beberapa file dilewati: ' + skippedMessages.join(', '));
     }
-    try { ev.target.value = ''; } catch (e) {}
   }
 
-  function prepareVideoUpload(file) {
+  function prepareVideoUpload(file, detectedMime) {
+    beginFileProcessing();
     var reader = new FileReader();
     reader.onload = function(e) {
       var dataUrl = String(e.target.result || '');
@@ -848,66 +920,104 @@
       var b64 = commaIdx !== -1 ? dataUrl.substring(commaIdx + 1) : '';
       var sizeMb = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
 
-      appState.pendingUploads.push({
-        base64Data: b64,
-        mimeType: file.type || 'video/mp4',
-        fileName: file.name || 'video_perjalanan.mp4',
-        previewUrl: dataUrl,
-        isVideo: true,
-        sizeLabel: sizeMb
-      });
-
-      renderUploadPreviewGrid();
+      if (b64) {
+        appState.pendingUploads.push({
+          base64Data: b64,
+          mimeType: file.type || detectedMime || 'video/mp4',
+          fileName: file.name || 'video_perjalanan.mp4',
+          previewUrl: dataUrl,
+          isVideo: true,
+          sizeLabel: sizeMb
+        });
+      }
+      finishFileProcessing();
+    };
+    reader.onerror = function() {
+      finishFileProcessing();
+      showUploadAlert('Gagal membaca file video: ' + (file.name || 'video'));
     };
     reader.readAsDataURL(file);
   }
 
-  function prepareCompressedPhotoUpload(file) {
+  function prepareCompressedPhotoUpload(file, detectedMime) {
+    beginFileProcessing();
     var reader = new FileReader();
     reader.onload = function(e) {
       var rawDataUrl = String(e.target.result || '');
       var img = new Image();
       img.onload = function() {
-        var maxSide = 1600;
-        var w = img.width;
-        var h = img.height;
+        try {
+          var maxSide = 1600;
+          var w = img.width;
+          var h = img.height;
 
-        if (w > maxSide || h > maxSide) {
-          if (w >= h) {
-            h = Math.round((h * maxSide) / w);
-            w = maxSide;
-          } else {
-            w = Math.round((w * maxSide) / h);
-            h = maxSide;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
           }
+
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          var outMime = 'image/jpeg';
+          var compressedUrl = canvas.toDataURL(outMime, 0.82);
+          var commaIdx = compressedUrl.indexOf(',');
+          var b64 = commaIdx !== -1 ? compressedUrl.substring(commaIdx + 1) : '';
+          var approxKb = Math.round((b64.length * 0.75) / 1024) + ' KB';
+
+          appState.pendingUploads.push({
+            base64Data: b64,
+            mimeType: outMime,
+            fileName: (file.name || 'foto_perjalanan').replace(/\.[^.]+$/, '') + '.jpg',
+            previewUrl: compressedUrl,
+            isVideo: false,
+            sizeLabel: approxKb
+          });
+        } catch (compErr) {
+          pushRawPhotoFallback(file, rawDataUrl, detectedMime);
         }
-
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-
-        var outMime = 'image/jpeg';
-        var compressedUrl = canvas.toDataURL(outMime, 0.82);
-        var commaIdx = compressedUrl.indexOf(',');
-        var b64 = commaIdx !== -1 ? compressedUrl.substring(commaIdx + 1) : '';
-        var approxKb = Math.round((b64.length * 0.75) / 1024) + ' KB';
-
-        appState.pendingUploads.push({
-          base64Data: b64,
-          mimeType: outMime,
-          fileName: (file.name || 'foto_perjalanan').replace(/\.[^.]+$/, '') + '.jpg',
-          previewUrl: compressedUrl,
-          isVideo: false,
-          sizeLabel: approxKb
-        });
-
-        renderUploadPreviewGrid();
+        finishFileProcessing();
+      };
+      img.onerror = function() {
+        if (file.size <= 10 * 1024 * 1024) {
+          pushRawPhotoFallback(file, rawDataUrl, detectedMime);
+        } else {
+          showUploadAlert('Foto "' + (file.name || '') + '" tidak dapat diproses browser (> 10 MB).');
+        }
+        finishFileProcessing();
       };
       img.src = rawDataUrl;
     };
+    reader.onerror = function() {
+      finishFileProcessing();
+      showUploadAlert('Gagal membaca file foto: ' + (file.name || 'foto'));
+    };
     reader.readAsDataURL(file);
+  }
+
+  function pushRawPhotoFallback(file, rawDataUrl, detectedMime) {
+    var commaIdx = rawDataUrl.indexOf(',');
+    var b64 = commaIdx !== -1 ? rawDataUrl.substring(commaIdx + 1) : '';
+    if (!b64) {
+      return;
+    }
+    var approxKb = Math.round((b64.length * 0.75) / 1024) + ' KB';
+    appState.pendingUploads.push({
+      base64Data: b64,
+      mimeType: file.type || detectedMime || 'image/jpeg',
+      fileName: file.name || 'foto_perjalanan.jpg',
+      previewUrl: rawDataUrl,
+      isVideo: false,
+      sizeLabel: approxKb
+    });
   }
 
   function renderUploadPreviewGrid() {
@@ -970,6 +1080,10 @@
     if (appState.isBatchUploading) {
       return;
     }
+    if (appState.processingFilesCount > 0) {
+      showUploadAlert('Mohon tunggu, file sedang diproses...');
+      return;
+    }
 
     var queue = appState.pendingUploads || [];
     if (queue.length === 0) {
@@ -1006,6 +1120,7 @@
     var total = queue.length;
     var successCount = 0;
     var failedItems = [];
+    var lastErrorMsg = '';
 
     function uploadStep(idx) {
       if (idx >= total) {
@@ -1031,7 +1146,8 @@
           appState.pendingUploads = failedItems;
           renderUploadPreviewGrid();
           progBox.classList.add('hidden');
-          showUploadAlert(successCount + ' file berhasil, namun ' + failedItems.length + ' file gagal diunggah. Anda bisa klik Publikasikan lagi untuk mengulang sisa file.');
+          var errDetail = lastErrorMsg ? (' Detail: ' + lastErrorMsg) : '';
+          showUploadAlert(successCount + ' file berhasil, ' + failedItems.length + ' file gagal diunggah.' + errDetail);
         }
         return;
       }
@@ -1068,6 +1184,9 @@
           if (res && res.ok) {
             successCount++;
           } else {
+            if (res && res.message) {
+              lastErrorMsg = res.message;
+            }
             failedItems.push(item);
           }
           var donePct = Math.round(((idx + 1) / total) * 100);
@@ -1075,7 +1194,12 @@
           progFill.style.width = donePct + '%';
           uploadStep(idx + 1);
         })
-        .withFailureHandler(function() {
+        .withFailureHandler(function(err) {
+          if (err && err.message) {
+            lastErrorMsg = err.message;
+          } else if (err) {
+            lastErrorMsg = String(err);
+          }
           failedItems.push(item);
           uploadStep(idx + 1);
         })

@@ -1546,6 +1546,8 @@
   }
 
   .drop-zone {
+    position: relative;
+    overflow: hidden;
     border: 1.5px dashed rgba(192, 132, 252, 0.45);
     border-radius: 20px;
     padding: 22px 16px;
@@ -1555,9 +1557,35 @@
     transition: var(--trans);
   }
 
-  .drop-zone:hover {
+  .drop-zone:hover,
+  .drop-zone.is-dragover {
     border-color: #E9D5FF;
-    background: rgba(124, 58, 237, 0.16);
+    background: rgba(124, 58, 237, 0.18);
+  }
+
+  .file-input-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 3;
+    font-size: 0;
+  }
+
+  .drop-zone-cta-pill {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(250, 245, 255, 0.94);
+    color: #1B0E36 !important;
+    font-size: 0.82rem !important;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(17, 7, 36, 0.25);
   }
 
   .drop-zone-prompt {

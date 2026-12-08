@@ -783,7 +783,30 @@ function createPost(token, payload) {
     return { ok: false, message: 'Format file tidak didukung. Gunakan file foto atau video.' };
   }
 
-  var rawBytes = Utilities.base64Decode(payload.base64Data);
+  var rawB64 = String(payload.base64Data || '').trim();
+  var prefixMatch = rawB64.indexOf('base64,');
+  if (prefixMatch !== -1) {
+    rawB64 = rawB64.substring(prefixMatch + 7);
+  }
+  rawB64 = rawB64.replace(/\s+/g, '');
+
+  var rawBytes;
+  try {
+    rawBytes = Utilities.base64Decode(rawB64);
+  } catch (decodeErr) {
+    return {
+      ok: false,
+      message: 'Data file tidak valid untuk diunggah: ' + decodeErr.message
+    };
+  }
+
+  if (!rawBytes || rawBytes.length === 0) {
+    return {
+      ok: false,
+      message: 'Data file kosong atau gagal terbaca.'
+    };
+  }
+
   if (rawBytes.length > MAX_UPLOAD_BYTES) {
     return {
       ok: false,

@@ -520,8 +520,8 @@
       <form id="uploadForm" class="modal-body" onsubmit="handleUploadSubmit(event)">
         <div id="uploadAlert" class="alert-box hidden"></div>
 
-        <label for="mediaFileInput" class="drop-zone" id="dropZoneArea">
-          <input type="file" id="mediaFileInput" accept="image/*,video/*" multiple onchange="handleFileSelect(event)" hidden>
+        <div class="drop-zone" id="dropZoneArea">
+          <input type="file" id="mediaFileInput" class="file-input-overlay" accept="image/*,video/*" multiple onchange="handleFileSelect(event)">
           <div id="dropZonePrompt" class="drop-zone-prompt">
             <div class="drop-zone-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -531,9 +531,10 @@
               </svg>
             </div>
             <strong>Pilih 1 atau Banyak Foto/Video Sekaligus</strong>
-            <span>Ketuk untuk menambah file • Foto otomatis diringankan • Video maks 20 MB/file</span>
+            <span>Ketuk area ini atau tarik file ke sini • Video maks 20 MB/file</span>
+            <span class="drop-zone-cta-pill">Pilih Foto / Video</span>
           </div>
-        </label>
+        </div>
 
         <div id="uploadPreviewBox" class="upload-multi-wrap hidden"></div>
 
