@@ -316,6 +316,11 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     if (!appendMode) {
       document.getElementById('galleryResultMeta').textContent = 'Memuat momen dari server...';
+      if ((appState.posts || []).length === 0) {
+        document.getElementById('galleryEmptyState').classList.add('hidden');
+        document.getElementById('galleryGrid').innerHTML =
+          '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat momen perjalanan...') + '</div>';
+      }
     } else {
       var lmBtn = document.getElementById('loadMoreBtn');
       lmBtn.disabled = true;
@@ -395,6 +400,29 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   /* =========================================================
      RENDER KOMPONEN UI (TANPA BACKTICK BERSARANG)
      ========================================================= */
+  function buildLoadingStateHtml(subLabel) {
+    var dots = '';
+    for (var d = 0; d < 12; d++) {
+      dots += '<span></span>';
+    }
+    var segs = '';
+    for (var s = 0; s < 14; s++) {
+      segs += '<div class="olw-seg-cell"></div>';
+    }
+    var subHtml = subLabel
+      ? '<p class="olw-loader-sub">' + escapeHtml(subLabel) + '</p>'
+      : '';
+
+    return (
+      '<div class="olw-loader-wrap">' +
+        '<div class="olw-dot-ring" aria-hidden="true">' + dots + '</div>' +
+        '<div class="olw-seg-bar" aria-hidden="true">' + segs + '</div>' +
+        '<div class="olw-loader-title">LOADING...</div>' +
+        subHtml +
+      '</div>'
+    );
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1482,7 +1510,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     updateAlbumModalFilterChips();
     cancelDeleteActiveAlbum();
 
-    document.getElementById('agGalleryGrid').innerHTML = '';
+    document.getElementById('agGalleryGrid').innerHTML =
+      '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat isi album...') + '</div>';
     document.getElementById('agEmptyState').classList.add('hidden');
     document.getElementById('agLoadMoreWrap').classList.add('hidden');
     document.getElementById('agResultMeta').textContent = 'Memuat foto & video dalam album...';
@@ -1561,6 +1590,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       lmBtn.textContent = 'Memuat...';
     } else {
       document.getElementById('agResultMeta').textContent = 'Memuat isi album...';
+      document.getElementById('agEmptyState').classList.add('hidden');
+      document.getElementById('agLoadMoreWrap').classList.add('hidden');
+      document.getElementById('agGalleryGrid').innerHTML =
+        '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat isi album...') + '</div>';
     }
 
     google.script.run
@@ -1774,7 +1807,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     var albTitle = (appState.albumModal.album && appState.albumModal.album.namaAlbum) || 'Album';
     document.getElementById('pickMediaSub').textContent = 'Centang beberapa foto/video sekaligus untuk dimasukkan ke "' + albTitle + '"';
-    body.innerHTML = '<div class="lb-video-loader"><div class="boot-orb"></div><span>Memuat daftar foto & video Anda...</span></div>';
+    body.innerHTML = buildLoadingStateHtml('Memuat daftar foto & video Anda...');
     document.getElementById('pickMediaModal').classList.remove('hidden');
 
     google.script.run

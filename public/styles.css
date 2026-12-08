@@ -2655,3 +2655,119 @@
       font-size: 0.88rem;
     }
   }
+
+  /* =========================================================
+     ANIMASI LOADING SEGMENTED DOT & BAR (PALET PURPLE)
+     ========================================================= */
+  .olw-loader-wrap {
+    width: 100%;
+    padding: 34px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .olw-dot-ring {
+    position: relative;
+    width: 58px;
+    height: 58px;
+  }
+
+  .olw-dot-ring span {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    border-radius: 50%;
+    transform-origin: 4.5px 29px;
+    background: #E879F9;
+    box-shadow: 0 0 10px rgba(232, 121, 249, 0.8);
+    animation: olwDotFade 1.08s linear infinite;
+  }
+
+  .olw-dot-ring span:nth-child(1)  { transform: rotate(0deg);   animation-delay: -0.99s; }
+  .olw-dot-ring span:nth-child(2)  { transform: rotate(30deg);  animation-delay: -0.90s; }
+  .olw-dot-ring span:nth-child(3)  { transform: rotate(60deg);  animation-delay: -0.81s; }
+  .olw-dot-ring span:nth-child(4)  { transform: rotate(90deg);  animation-delay: -0.72s; }
+  .olw-dot-ring span:nth-child(5)  { transform: rotate(120deg); animation-delay: -0.63s; }
+  .olw-dot-ring span:nth-child(6)  { transform: rotate(150deg); animation-delay: -0.54s; }
+  .olw-dot-ring span:nth-child(7)  { transform: rotate(180deg); animation-delay: -0.45s; }
+  .olw-dot-ring span:nth-child(8)  { transform: rotate(210deg); animation-delay: -0.36s; }
+  .olw-dot-ring span:nth-child(9)  { transform: rotate(240deg); animation-delay: -0.27s; }
+  .olw-dot-ring span:nth-child(10) { transform: rotate(270deg); animation-delay: -0.18s; }
+  .olw-dot-ring span:nth-child(11) { transform: rotate(300deg); animation-delay: -0.09s; }
+  .olw-dot-ring span:nth-child(12) { transform: rotate(330deg); animation-delay:  0s;    }
+
+  @keyframes olwDotFade {
+    0%   { opacity: 1;   transform-origin: 4.5px 29px; background: #F5D0FE; box-shadow: 0 0 12px rgba(245, 208, 254, 0.95); }
+    45%  { opacity: 0.45; background: #A855F7; box-shadow: 0 0 6px rgba(168, 85, 247, 0.45); }
+    100% { opacity: 0.14; background: #4C1D95; box-shadow: none; }
+  }
+
+  .olw-seg-bar {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 3px;
+    width: min(240px, 78vw);
+    padding: 4px 5px;
+    border-radius: 999px;
+    border: 2px solid #C084FC;
+    background: rgba(18, 9, 34, 0.92);
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.35), inset 0 0 8px rgba(124, 58, 237, 0.28);
+  }
+
+  .olw-seg-cell {
+    height: 15px;
+    border-radius: 3px;
+    background: rgba(168, 85, 247, 0.14);
+    animation: olwSegPulse 1.4s ease-in-out infinite;
+  }
+
+  .olw-seg-cell:nth-child(1)  { animation-delay: 0.00s; }
+  .olw-seg-cell:nth-child(2)  { animation-delay: 0.08s; }
+  .olw-seg-cell:nth-child(3)  { animation-delay: 0.16s; }
+  .olw-seg-cell:nth-child(4)  { animation-delay: 0.24s; }
+  .olw-seg-cell:nth-child(5)  { animation-delay: 0.32s; }
+  .olw-seg-cell:nth-child(6)  { animation-delay: 0.40s; }
+  .olw-seg-cell:nth-child(7)  { animation-delay: 0.48s; }
+  .olw-seg-cell:nth-child(8)  { animation-delay: 0.56s; }
+  .olw-seg-cell:nth-child(9)  { animation-delay: 0.64s; }
+  .olw-seg-cell:nth-child(10) { animation-delay: 0.72s; }
+  .olw-seg-cell:nth-child(11) { animation-delay: 0.80s; }
+  .olw-seg-cell:nth-child(12) { animation-delay: 0.88s; }
+  .olw-seg-cell:nth-child(13) { animation-delay: 0.96s; }
+  .olw-seg-cell:nth-child(14) { animation-delay: 1.04s; }
+
+  @keyframes olwSegPulse {
+    0%, 100% {
+      background: rgba(168, 85, 247, 0.14);
+      box-shadow: none;
+    }
+    25%, 55% {
+      background: linear-gradient(180deg, #F5D0FE 0%, #C084FC 55%, #9333EA 100%);
+      box-shadow: 0 0 10px rgba(216, 180, 254, 0.85);
+    }
+  }
+
+  .olw-loader-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #F3E8FF;
+    text-shadow: 0 0 12px rgba(192, 132, 252, 0.75);
+  }
+
+  .olw-loader-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: -8px;
+  }
+
+  .gallery-loading-span {
+    grid-column: 1 / -1;
+  }
