@@ -1603,6 +1603,36 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     grid.innerHTML = html;
   }
 
+  function populateAlbumSelects() {
+    var targets = [
+      { id: 'postAlbumSelect', emptyLabel: 'Tanpa Album (Galeri Umum)' },
+      { id: 'lbAlbumSelect', emptyLabel: 'Tanpa Album' }
+    ];
+    var list = appState.albums || [];
+
+    for (var t = 0; t < targets.length; t++) {
+      var sel = document.getElementById(targets[t].id);
+      if (!sel) {
+        continue;
+      }
+      var currentVal = sel.value;
+      sel.innerHTML = '';
+
+      var defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = targets[t].emptyLabel;
+      sel.appendChild(defOpt);
+
+      for (var i = 0; i < list.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = list[i].idAlbum;
+        opt.textContent = list[i].namaAlbum + ' (' + list[i].itemCount + ')';
+        sel.appendChild(opt);
+      }
+      sel.value = currentVal;
+    }
+  }
+
   function selectAlbumFilter(albumId) {
     openAlbumGalleryModal(albumId);
   }
