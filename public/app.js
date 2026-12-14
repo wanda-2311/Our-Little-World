@@ -9,7 +9,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     filterDate: '',
     filterAlbumId: '',
     query: '',
-    shortcutDate: '',
+    shortcutDate: 'AUTO',
     todayStr: '',
     availableDates: [],
     posts: [],
@@ -23,6 +23,9 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     hasMore: false,
     cache: {},
     photoFallbackCache: {},
+    photoFallbackPending: {},
+    photoFallbackQueue: [],
+    photoFallbackActiveCount: 0,
     videoBlobCache: {},
     lightboxLoadSeq: 0,
     pendingUploads: [],
@@ -34,9 +37,12 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     activeLightboxPost: null,
     albumModal: {
       isOpen: false,
+      mode: 'ALBUM',
       albumId: '',
       album: null,
       filterType: 'ALL',
+      query: '',
+      filterDate: '',
       posts: [],
       offset: 0,
       hasMore: false,
@@ -68,7 +74,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     }
   }
 
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', function () {
     bindUploadDropZone();
     var savedToken = getStoredToken();
     if (!savedToken) {
@@ -78,7 +84,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     appState.token = savedToken;
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (res && res.ok && res.user) {
           enterAuthenticatedApp(savedToken, res.user);
         } else {
@@ -86,14 +92,14 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showAuthView();
         }
       })
-      .withFailureHandler(function() {
+      .withFailureHandler(function () {
         showAuthView();
       })
       .validateSession(savedToken);
   });
 
   /* Tutup dropdown overflow saat klik di luar */
-  document.addEventListener('click', function(ev) {
+  document.addEventListener('click', function (ev) {
     var wrap = document.querySelector('.overflow-wrap');
     var menu = document.getElementById('overflowDropdown');
     if (wrap && menu && !menu.classList.contains('hidden')) {
@@ -181,7 +187,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     btn.querySelector('span').textContent = 'Memeriksa akun...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         btn.disabled = false;
         btn.querySelector('span').textContent = 'Masuk ke Dunia Kita';
         if (res && res.ok) {
@@ -191,7 +197,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showAuthAlert((res && res.message) || 'Gagal masuk. Periksa kembali data Anda.');
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         btn.disabled = false;
         btn.querySelector('span').textContent = 'Masuk ke Dunia Kita';
         showAuthAlert('Terjadi kesalahan koneksi: ' + (err.message || err));
@@ -212,7 +218,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     btn.querySelector('span').textContent = 'Mendaftarkan...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         btn.disabled = false;
         btn.querySelector('span').textContent = 'Buat Akun & Masuk';
         if (res && res.ok) {
@@ -223,7 +229,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showAuthAlert((res && res.message) || 'Gagal membuat akun.');
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         btn.disabled = false;
         btn.querySelector('span').textContent = 'Buat Akun & Masuk';
         showAuthAlert('Terjadi kesalahan koneksi: ' + (err.message || err));
@@ -247,7 +253,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     for (var v = 0; v < cachedVidKeys.length; v++) {
       try {
         URL.revokeObjectURL(appState.videoBlobCache[cachedVidKeys[v]]);
-      } catch (e) {}
+      } catch (e) { }
     }
     appState.videoBlobCache = {};
 
@@ -316,35 +322,18 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       return;
     }
 
-    if (!appendMode) {
-      document.getElementById('galleryResultMeta').textContent = 'Memuat momen dari server...';
-      if ((appState.posts || []).length === 0) {
-        document.getElementById('galleryEmptyState').classList.add('hidden');
-        document.getElementById('galleryGrid').innerHTML =
-          '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat momen perjalanan...') + '</div>';
-      }
-    } else {
-      var lmBtn = document.getElementById('loadMoreBtn');
-      lmBtn.disabled = true;
-      lmBtn.textContent = 'Memuat...';
-    }
-
     var params = {
       query: appState.query,
       filterType: appState.filterType,
       filterDate: appState.filterDate,
       filterAlbumId: appState.filterAlbumId,
-      shortcutDate: appState.shortcutDate,
+      shortcutDate: appState.shortcutDate || 'AUTO',
       limit: appState.limit,
       offset: targetOffset
     };
 
     google.script.run
-      .withSuccessHandler(function(res) {
-        var lmBtn = document.getElementById('loadMoreBtn');
-        lmBtn.disabled = false;
-        lmBtn.textContent = 'Muat Lebih Banyak';
-
+      .withSuccessHandler(function (res) {
         if (!res) {
           showToast('Tidak menerima respons dari server.', true);
           return;
@@ -355,7 +344,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           return;
         }
         if (!res.ok) {
-          showToast(res.message || 'Gagal memuat galeri.', true);
+          showToast(res.message || 'Gagal memuat data.', true);
           return;
         }
 
@@ -364,10 +353,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         }
         applyDashboardPayload(res, appendMode);
       })
-      .withFailureHandler(function(err) {
-        var lmBtn = document.getElementById('loadMoreBtn');
-        lmBtn.disabled = false;
-        lmBtn.textContent = 'Muat Lebih Banyak';
+      .withFailureHandler(function (err) {
         showToast('Gagal memuat data: ' + (err.message || err), true);
       })
       .getDashboardData(appState.token, params);
@@ -375,7 +361,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
   function applyDashboardPayload(res, appendMode) {
     appState.todayStr = res.todayStr || '';
-    appState.shortcutDate = res.shortcutDate || res.todayStr || '';
+    appState.shortcutDate = res.shortcutDate || 'AUTO';
     appState.availableDates = res.availableDates || [];
     appState.dailyShortcuts = res.dailyShortcuts || [];
     appState.albums = res.albums || [];
@@ -396,7 +382,6 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     renderFeaturedShowcase();
     renderAlbumsSection();
     populateAlbumSelects();
-    renderGallery(res.totalFiltered || 0);
   }
 
   /* =========================================================
@@ -417,10 +402,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     return (
       '<div class="olw-loader-wrap">' +
-        '<div class="olw-dot-ring" aria-hidden="true">' + dots + '</div>' +
-        '<div class="olw-seg-bar" aria-hidden="true">' + segs + '</div>' +
-        '<div class="olw-loader-title">LOADING...</div>' +
-        subHtml +
+      '<div class="olw-dot-ring" aria-hidden="true">' + dots + '</div>' +
+      '<div class="olw-seg-bar" aria-hidden="true">' + segs + '</div>' +
+      '<div class="olw-loader-title">LOADING...</div>' +
+      subHtml +
       '</div>'
     );
   }
@@ -450,19 +435,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     document.getElementById('statVideoCount').textContent = st.totalVideos + ' Video';
     document.getElementById('statFavCount').textContent = st.totalFavorites + ' Favorit';
 
-    document.getElementById('cardFilterPhoto').classList.toggle('is-selected', appState.filterType === 'PHOTO');
-    document.getElementById('cardFilterVideo').classList.toggle('is-selected', appState.filterType === 'VIDEO');
-    document.getElementById('cardFilterFav').classList.toggle('is-selected', appState.filterType === 'FAVORITE');
-
-    var chips = document.querySelectorAll('.filter-chip');
-    for (var i = 0; i < chips.length; i++) {
-      var chipFilter = chips[i].getAttribute('data-filter');
-      if (chipFilter === appState.filterType) {
-        chips[i].classList.add('active');
-      } else {
-        chips[i].classList.remove('active');
-      }
-    }
+    var activeModalType = (appState.albumModal.isOpen && appState.albumModal.mode !== 'ALBUM') ? appState.albumModal.filterType : '';
+    document.getElementById('cardFilterPhoto').classList.toggle('is-selected', activeModalType === 'PHOTO');
+    document.getElementById('cardFilterVideo').classList.toggle('is-selected', activeModalType === 'VIDEO');
+    document.getElementById('cardFilterFav').classList.toggle('is-selected', activeModalType === 'FAVORITE');
   }
 
   function renderDailyShortcuts() {
@@ -470,27 +446,29 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     var strip = document.getElementById('dailyShortcutsRow');
     var subLabel = document.getElementById('shortcutSubLabel');
 
-    var pillsHtml = '';
+    var isAuto = !appState.shortcutDate || appState.shortcutDate === 'AUTO';
+    var pillsHtml = '<button type="button" class="date-pill-btn' + (isAuto ? ' active' : '') + '" onclick="selectShortcutDate(\'AUTO\')">Otomatis Hari Ini</button>';
+
     for (var d = 0; d < appState.availableDates.length; d++) {
       var dt = appState.availableDates[d];
-      var isActive = dt === appState.shortcutDate;
-      var label = (dt === appState.todayStr) ? 'Hari Ini' : dt;
+      var isActive = !isAuto && dt === appState.shortcutDate;
+      var label = (dt === appState.todayStr) ? ('Tgl ' + dt + ' (Baru)') : dt;
       pillsHtml += '<button type="button" class="date-pill-btn' + (isActive ? ' active' : '') + '" onclick="selectShortcutDate(\'' + escapeHtml(dt) + '\')">' + escapeHtml(label) + '</button>';
     }
     pillsWrap.innerHTML = pillsHtml;
 
     var count = appState.dailyShortcuts.length;
-    if (appState.shortcutDate === appState.todayStr) {
-      subLabel.textContent = count + ' momen otomatis terhubung untuk hari ini (' + appState.todayStr + ').';
+    if (isAuto) {
+      subLabel.textContent = count + ' momen sorotan pilihan otomatis untuk hari ini (' + (appState.todayStr || 'Terbaru') + ').';
     } else {
-      subLabel.textContent = count + ' momen otomatis pada tanggal ' + appState.shortcutDate + '.';
+      subLabel.textContent = count + ' momen pada tanggal ' + appState.shortcutDate + '.';
     }
 
     if (count === 0) {
       strip.innerHTML =
         '<div class="shortcuts-empty">' +
-          '<span>Belum ada foto atau video yang diposting pada ' + escapeHtml(formatDisplayDate(appState.shortcutDate)) + '.</span>' +
-          '<button type="button" class="cta-pill-btn" onclick="openUploadModal()">+ Posting Momen</button>' +
+        '<span>Belum ada foto atau video yang tersimpan untuk ditampilkan di Sorotan.</span>' +
+        '<button type="button" class="cta-pill-btn" onclick="openUploadModal()">+ Posting Momen</button>' +
         '</div>';
       return;
     }
@@ -503,12 +481,12 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
       html +=
         '<button type="button" class="shortcut-item" onclick="openLightboxById(\'' + escapeHtml(item.idPost) + '\')">' +
-          '<div class="shortcut-thumb">' +
-            '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.judul) + '" loading="lazy" onerror="handleMediaImgError(this, \'' + escapeHtml(item.driveFileId) + '\', \'' + escapeHtml(item.thumbUrl) + '\', \'' + escapeHtml(item.tipeMedia) + '\')">' +
-            '<span class="shortcut-type-tag">' + typeBadge + '</span>' +
-          '</div>' +
-          '<div class="shortcut-name">' + escapeHtml(item.judul) + '</div>' +
-          '<div class="shortcut-loc">' + escapeHtml(item.lokasi || 'Dalam Perjalanan') + '</div>' +
+        '<div class="shortcut-thumb">' +
+        buildMediaImgTag(imgSrc, item.judul, item, true) +
+        '<span class="shortcut-type-tag">' + typeBadge + '</span>' +
+        '</div>' +
+        '<div class="shortcut-name">' + escapeHtml(item.judul) + '</div>' +
+        '<div class="shortcut-loc">' + escapeHtml(item.lokasi || 'Dalam Perjalanan') + '</div>' +
         '</button>';
     }
 
@@ -532,14 +510,13 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       return;
     }
 
-    eyebrow.textContent = post.favoriteCount > 0 ? 'Sorotan Favorit' : 'Momen Terbaru';
+    eyebrow.textContent = 'Sorotan Pilihan Hari Ini';
     title.textContent = post.judul;
     desc.textContent = (post.lokasi ? post.lokasi + ' — ' : '') + (post.cerita || ('Diunggah oleh ' + post.authorNama + ' pada ' + post.tanggalPosting));
     btnLabel.textContent = 'Lihat Momen';
 
     var previewUrl = post.tipeMedia === 'VIDEO' ? post.thumbUrl : post.photoUrl;
-    mediaWrap.innerHTML =
-      '<img src="' + escapeHtml(previewUrl) + '" alt="' + escapeHtml(post.judul) + '" onerror="handleMediaImgError(this, \'' + escapeHtml(post.driveFileId) + '\', \'' + escapeHtml(post.thumbUrl) + '\', \'' + escapeHtml(post.tipeMedia) + '\')">';
+    mediaWrap.innerHTML = buildMediaImgTag(previewUrl, post.judul, post, false);
   }
 
   function buildMomentCardHtml(p, showAlbumChip) {
@@ -553,8 +530,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     var deleteBtnHtml = p.canDelete
       ? '<button type="button" class="card-icon-btn delete-btn" title="Hapus momen" onclick="openLightboxForDelete(\'' + escapeHtml(p.idPost) + '\')">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
-        '</button>'
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+      '</button>'
       : '';
 
     var storyHtml = p.cerita
@@ -563,105 +540,90 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
     var albumChipHtml = (showAlbumChip && p.idAlbum && p.albumNama)
       ? '<button type="button" class="moment-album-chip" onclick="selectAlbumFilter(\'' + escapeHtml(p.idAlbum) + '\')">' +
-          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
-          '<span>' + escapeHtml(p.albumNama) + '</span>' +
-        '</button>'
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
+      '<span>' + escapeHtml(p.albumNama) + '</span>' +
+      '</button>'
       : '';
 
     return (
       '<article class="moment-card">' +
-        '<div class="moment-media-box" onclick="openLightboxById(\'' + escapeHtml(p.idPost) + '\')">' +
-          '<img src="' + escapeHtml(imgUrl) + '" alt="' + escapeHtml(p.judul) + '" loading="lazy" onerror="handleMediaImgError(this, \'' + escapeHtml(p.driveFileId) + '\', \'' + escapeHtml(p.thumbUrl) + '\', \'' + escapeHtml(p.tipeMedia) + '\')">' +
-          playOverlay +
-          '<span class="media-type-pill">' + (isVideo ? 'VIDEO' : 'FOTO') + '</span>' +
-        '</div>' +
-        '<div class="moment-body">' +
-          albumChipHtml +
-          '<h3 class="moment-title">' + escapeHtml(p.judul) + '</h3>' +
-          '<div class="moment-meta">' +
-            '<span>' + escapeHtml(p.lokasi || 'Dalam Perjalanan') + '</span>' +
-            '<span>•</span>' +
-            '<span>' + escapeHtml(p.tanggalPosting) + '</span>' +
-          '</div>' +
-          storyHtml +
-          '<div class="moment-footer">' +
-            '<span class="author-chip">' + escapeHtml(p.authorNama) + '</span>' +
-            '<div class="moment-actions">' +
-              '<button type="button" class="card-icon-btn' + favClass + '" onclick="handleToggleFavorite(\'' + escapeHtml(p.idPost) + '\')">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
-                '<span>' + p.favoriteCount + '</span>' +
-              '</button>' +
-              deleteBtnHtml +
-            '</div>' +
-          '</div>' +
-        '</div>' +
+      '<div class="moment-media-box" onclick="openLightboxById(\'' + escapeHtml(p.idPost) + '\')">' +
+      buildMediaImgTag(imgUrl, p.judul, p, true) +
+      playOverlay +
+      '<span class="media-type-pill">' + (isVideo ? 'VIDEO' : 'FOTO') + '</span>' +
+      '</div>' +
+      '<div class="moment-body">' +
+      albumChipHtml +
+      '<h3 class="moment-title">' + escapeHtml(p.judul) + '</h3>' +
+      '<div class="moment-meta">' +
+      '<span>' + escapeHtml(p.lokasi || 'Dalam Perjalanan') + '</span>' +
+      '<span>•</span>' +
+      '<span>' + escapeHtml(p.tanggalPosting) + '</span>' +
+      '</div>' +
+      storyHtml +
+      '<div class="moment-footer">' +
+      '<span class="author-chip">' + escapeHtml(p.authorNama) + '</span>' +
+      '<div class="moment-actions">' +
+      '<button type="button" class="card-icon-btn' + favClass + '" onclick="handleToggleFavorite(\'' + escapeHtml(p.idPost) + '\')">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
+      '<span>' + p.favoriteCount + '</span>' +
+      '</button>' +
+      deleteBtnHtml +
+      '</div>' +
+      '</div>' +
+      '</div>' +
       '</article>'
     );
   }
 
-  function renderGallery(totalFiltered) {
-    var grid = document.getElementById('galleryGrid');
-    var empty = document.getElementById('galleryEmptyState');
-    var loadWrap = document.getElementById('loadMoreWrap');
-    var meta = document.getElementById('galleryResultMeta');
+  function buildMediaImgTag(primaryUrl, altText, item, isLazy) {
+    var driveId = (item && item.driveFileId) ? String(item.driveFileId) : '';
+    var mediaType = (item && item.tipeMedia) ? String(item.tipeMedia) : 'PHOTO';
+    var fallbackUrl = (item && item.lh3Url) ? String(item.lh3Url) : ('https://lh3.googleusercontent.com/d/' + driveId + '=w1000');
+    var resolvedSrc = (mediaType !== 'VIDEO' && driveId && appState.photoFallbackCache[driveId])
+      ? appState.photoFallbackCache[driveId]
+      : primaryUrl;
+    var lazyAttr = isLazy ? ' loading="lazy"' : '';
 
-    var filterDesc = [];
-    if (appState.filterType === 'PHOTO') filterDesc.push('Foto');
-    else if (appState.filterType === 'VIDEO') filterDesc.push('Video');
-    else if (appState.filterType === 'FAVORITE') filterDesc.push('Favorit');
-    else filterDesc.push('Semua Momen');
+    return '<img src="' + escapeHtml(resolvedSrc) + '" alt="' + escapeHtml(altText || 'Momen') + '"' + lazyAttr + ' referrerpolicy="no-referrer" onerror="handleMediaImgError(this, \'' + escapeHtml(driveId) + '\', \'' + escapeHtml(fallbackUrl) + '\', \'' + escapeHtml(mediaType) + '\')">';
+  }
 
-    if (appState.filterDate) filterDesc.push('Tanggal ' + appState.filterDate);
-    if (appState.query) filterDesc.push('Cari "' + appState.query + '"');
-
-    meta.textContent = 'Menampilkan ' + appState.posts.length + ' dari ' + totalFiltered + ' momen (' + filterDesc.join(' • ') + ')';
-
-    if (appState.posts.length === 0) {
-      grid.innerHTML = '';
-      empty.classList.remove('hidden');
-      loadWrap.classList.add('hidden');
+  function showMediaPlaceholder(imgEl, mediaType) {
+    if (!imgEl) {
       return;
     }
-
-    empty.classList.add('hidden');
-    var html = '';
-    for (var i = 0; i < appState.posts.length; i++) {
-      html += buildMomentCardHtml(appState.posts[i], true);
-    }
-
-    grid.innerHTML = html;
-
-    if (appState.hasMore) {
-      loadWrap.classList.remove('hidden');
-    } else {
-      loadWrap.classList.add('hidden');
+    var parent = imgEl.parentNode;
+    imgEl.style.display = 'none';
+    if (parent && !parent.querySelector('.media-thumb-fallback')) {
+      var ph = document.createElement('div');
+      ph.className = 'media-thumb-fallback';
+      if (mediaType === 'VIDEO') {
+        ph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>';
+      } else {
+        ph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+      }
+      parent.insertBefore(ph, imgEl);
     }
   }
 
-  /* Fallback otomatis untuk foto & placeholder aman untuk thumbnail video */
-  function handleMediaImgError(imgEl, driveFileId, thumbUrl, mediaType) {
+  /* Fallback otomatis terdeduplikasi untuk foto & placeholder aman untuk video */
+  function handleMediaImgError(imgEl, driveFileId, fallbackUrl, mediaType) {
     if (!imgEl || !driveFileId) {
       return;
     }
     if (mediaType === 'VIDEO') {
-      var parent = imgEl.parentNode;
-      imgEl.style.display = 'none';
-      if (parent && !parent.querySelector('.media-thumb-fallback')) {
-        var ph = document.createElement('div');
-        ph.className = 'media-thumb-fallback';
-        ph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>';
-        parent.insertBefore(ph, imgEl);
-      }
+      showMediaPlaceholder(imgEl, 'VIDEO');
       return;
     }
 
     var step = imgEl.getAttribute('data-fb-step') || '0';
-    if (step === '0' && thumbUrl && imgEl.src !== thumbUrl) {
+    if (step === '0' && fallbackUrl && imgEl.src !== fallbackUrl) {
       imgEl.setAttribute('data-fb-step', '1');
-      imgEl.src = thumbUrl;
+      imgEl.src = fallbackUrl;
       return;
     }
     if (step === '2') {
+      showMediaPlaceholder(imgEl, 'PHOTO');
       return;
     }
     imgEl.setAttribute('data-fb-step', '2');
@@ -671,75 +633,94 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       return;
     }
 
+    if (!appState.photoFallbackPending[driveFileId]) {
+      appState.photoFallbackPending[driveFileId] = [imgEl];
+      appState.photoFallbackQueue.push(driveFileId);
+      drainPhotoFallbackQueue();
+    } else {
+      appState.photoFallbackPending[driveFileId].push(imgEl);
+    }
+  }
+
+  function drainPhotoFallbackQueue() {
+    while (appState.photoFallbackActiveCount < 3 && appState.photoFallbackQueue.length > 0) {
+      var nextId = appState.photoFallbackQueue.shift();
+      fetchPhotoFallbackSingle(nextId);
+    }
+  }
+
+  function fetchPhotoFallbackSingle(driveFileId) {
+    appState.photoFallbackActiveCount += 1;
+
+    function resolveTargets(dataUrl) {
+      var waiting = appState.photoFallbackPending[driveFileId] || [];
+      delete appState.photoFallbackPending[driveFileId];
+      for (var i = 0; i < waiting.length; i++) {
+        var el = waiting[i];
+        if (!el || !el.parentNode) {
+          continue;
+        }
+        if (dataUrl) {
+          el.src = dataUrl;
+        } else {
+          showMediaPlaceholder(el, 'PHOTO');
+        }
+      }
+    }
+
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
+        appState.photoFallbackActiveCount = Math.max(0, appState.photoFallbackActiveCount - 1);
         if (res && res.ok && res.dataUrl) {
           appState.photoFallbackCache[driveFileId] = res.dataUrl;
-          imgEl.src = res.dataUrl;
+          resolveTargets(res.dataUrl);
+        } else {
+          resolveTargets('');
         }
+        drainPhotoFallbackQueue();
+      })
+      .withFailureHandler(function () {
+        appState.photoFallbackActiveCount = Math.max(0, appState.photoFallbackActiveCount - 1);
+        resolveTargets('');
+        drainPhotoFallbackQueue();
       })
       .getPhotoFallbackDataUrl(appState.token, driveFileId);
   }
 
   /* =========================================================
-     AKSI SEARCH, FILTER, PAGINATION & PINTASAN HARIAN
+     AKSI SEARCH, KATEGORI MODAL & SOROTAN HARIAN
      ========================================================= */
   function handleHeroSearch(ev) {
     ev.preventDefault();
     var val = document.getElementById('heroSearchInput').value.trim();
-    appState.query = val;
     document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
-    appState.offset = 0;
-    fetchDashboardData(false);
-    scrollToSection('sectionGaleri');
+    openGalleryModal('ALL', val);
   }
 
   function clearSearch() {
     document.getElementById('heroSearchInput').value = '';
     document.getElementById('clearSearchBtn').classList.add('hidden');
-    appState.query = '';
-    appState.offset = 0;
-    fetchDashboardData(false);
   }
 
   function setCategoryFilter(filterName) {
-    if (appState.filterType === filterName && filterName !== 'ALL') {
-      appState.filterType = 'ALL';
-    } else {
-      appState.filterType = filterName;
-    }
-    appState.offset = 0;
-    fetchDashboardData(false);
-    scrollToSection('sectionGaleri');
+    openCollectionModal({
+      mode: 'CATEGORY',
+      filterType: filterName || 'ALL'
+    });
+  }
+
+  function openGalleryModal(filterName, queryStr) {
+    openCollectionModal({
+      mode: 'GALLERY',
+      filterType: filterName || 'ALL',
+      query: queryStr || ''
+    });
   }
 
   function selectShortcutDate(dateStr) {
-    appState.shortcutDate = dateStr;
+    appState.shortcutDate = dateStr || 'AUTO';
     appState.offset = 0;
     fetchDashboardData(false);
-  }
-
-  function handleGalleryDateChange() {
-    var val = document.getElementById('galleryDateInput').value;
-    appState.filterDate = val;
-    document.getElementById('resetDateBtn').classList.toggle('hidden', !val);
-    appState.offset = 0;
-    fetchDashboardData(false);
-  }
-
-  function resetGalleryDate() {
-    document.getElementById('galleryDateInput').value = '';
-    document.getElementById('resetDateBtn').classList.add('hidden');
-    appState.filterDate = '';
-    appState.offset = 0;
-    fetchDashboardData(false);
-  }
-
-  function loadMorePosts() {
-    if (!appState.hasMore) {
-      return;
-    }
-    fetchDashboardData(true);
   }
 
   function openFeaturedOrUpload() {
@@ -754,7 +735,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
      UPLOAD FOTO / VIDEO (KOMPRESI FOTO OTOMATIS + BATAS 20 MB)
      ========================================================= */
   function openUploadModal(preselectedAlbumId) {
-    var fallbackAlb = appState.albumModal.isOpen ? appState.albumModal.albumId : '';
+    var fallbackAlb = (appState.albumModal.isOpen && appState.albumModal.mode === 'ALBUM') ? appState.albumModal.albumId : '';
     appState.preselectedAlbumId = (typeof preselectedAlbumId === 'string') ? preselectedAlbumId : fallbackAlb;
     resetUploadModalState();
     populateAlbumSelects();
@@ -798,7 +779,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     box.classList.remove('hidden');
     try {
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } catch (e) {}
+    } catch (e) { }
     showToast(msg, true);
   }
 
@@ -815,14 +796,14 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     if (!dz) {
       return;
     }
-    dz.addEventListener('dragover', function(e) {
+    dz.addEventListener('dragover', function (e) {
       e.preventDefault();
       dz.classList.add('is-dragover');
     });
-    dz.addEventListener('dragleave', function() {
+    dz.addEventListener('dragleave', function () {
       dz.classList.remove('is-dragover');
     });
-    dz.addEventListener('drop', function(e) {
+    dz.addEventListener('drop', function (e) {
       e.preventDefault();
       dz.classList.remove('is-dragover');
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
@@ -877,7 +858,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       return;
     }
     processSelectedFileList(files);
-    try { ev.target.value = ''; } catch (e) {}
+    try { ev.target.value = ''; } catch (e) { }
   }
 
   function processSelectedFileList(files) {
@@ -913,7 +894,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   function prepareVideoUpload(file, detectedMime) {
     beginFileProcessing();
     var reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
       var dataUrl = String(e.target.result || '');
       var commaIdx = dataUrl.indexOf(',');
       var b64 = commaIdx !== -1 ? dataUrl.substring(commaIdx + 1) : '';
@@ -931,7 +912,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       }
       finishFileProcessing();
     };
-    reader.onerror = function() {
+    reader.onerror = function () {
       finishFileProcessing();
       showUploadAlert('Gagal membaca file video: ' + (file.name || 'video'));
     };
@@ -941,10 +922,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   function prepareCompressedPhotoUpload(file, detectedMime) {
     beginFileProcessing();
     var reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
       var rawDataUrl = String(e.target.result || '');
       var img = new Image();
-      img.onload = function() {
+      img.onload = function () {
         try {
           var maxSide = 1600;
           var w = img.width;
@@ -985,7 +966,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         }
         finishFileProcessing();
       };
-      img.onerror = function() {
+      img.onerror = function () {
         if (file.size <= 10 * 1024 * 1024) {
           pushRawPhotoFallback(file, rawDataUrl, detectedMime);
         } else {
@@ -995,7 +976,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       };
       img.src = rawDataUrl;
     };
-    reader.onerror = function() {
+    reader.onerror = function () {
       finishFileProcessing();
       showUploadAlert('Gagal membaca file foto: ' + (file.name || 'foto'));
     };
@@ -1044,16 +1025,16 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
       gridHtml +=
         '<div class="upload-multi-item">' +
-          mediaTag +
-          '<span class="upload-multi-badge">' + escapeHtml(badgeTxt) + '</span>' +
-          '<button type="button" class="upload-multi-remove" title="Hapus dari daftar" onclick="removePendingUploadItem(' + i + ')">&times;</button>' +
+        mediaTag +
+        '<span class="upload-multi-badge">' + escapeHtml(badgeTxt) + '</span>' +
+        '<button type="button" class="upload-multi-remove" title="Hapus dari daftar" onclick="removePendingUploadItem(' + i + ')">&times;</button>' +
         '</div>';
     }
 
     box.innerHTML =
       '<div class="upload-multi-header">' +
-        '<span>' + items.length + ' file siap diunggah</span>' +
-        '<button type="button" class="btn-ghost-sm" onclick="clearPendingUploads()">Hapus Semua</button>' +
+      '<span>' + items.length + ' file siap diunggah</span>' +
+      '<button type="button" class="btn-ghost-sm" onclick="clearPendingUploads()">Hapus Semua</button>' +
       '</div>' +
       '<div class="upload-multi-grid">' + gridHtml + '</div>';
   }
@@ -1130,7 +1111,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
         if (successCount > 0) {
           appState.cache = {};
-          appState.shortcutDate = appState.todayStr || '';
+          appState.shortcutDate = 'AUTO';
           appState.offset = 0;
           fetchDashboardData(false);
           if (appState.albumModal.isOpen) {
@@ -1173,7 +1154,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       };
 
       google.script.run
-        .withSuccessHandler(function(res) {
+        .withSuccessHandler(function (res) {
           if (res && res.authError) {
             appState.isBatchUploading = false;
             closeUploadModal();
@@ -1193,7 +1174,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           progFill.style.width = donePct + '%';
           uploadStep(idx + 1);
         })
-        .withFailureHandler(function(err) {
+        .withFailureHandler(function (err) {
           if (err && err.message) {
             lastErrorMsg = err.message;
           } else if (err) {
@@ -1258,8 +1239,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     if (post.tipeMedia === 'VIDEO') {
       startLightboxVideoPlayback(post, pane, currentSeq);
     } else {
-      pane.innerHTML =
-        '<img src="' + escapeHtml(post.photoUrl) + '" alt="' + escapeHtml(post.judul) + '" onerror="handleMediaImgError(this, \'' + escapeHtml(post.driveFileId) + '\', \'' + escapeHtml(post.thumbUrl) + '\', \'PHOTO\')">';
+      pane.innerHTML = buildMediaImgTag(post.photoUrl, post.judul, post, false);
     }
 
     document.getElementById('lbTypeBadge').textContent = post.tipeMedia === 'VIDEO' ? 'VIDEO' : 'FOTO';
@@ -1300,7 +1280,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     appState.lightboxLoadSeq += 1;
     var vidEl = document.querySelector('#lbMediaPane video');
     if (vidEl) {
-      try { vidEl.pause(); } catch (e) {}
+      try { vidEl.pause(); } catch (e) { }
     }
     document.getElementById('lightboxModal').classList.add('hidden');
     document.getElementById('lbMediaPane').innerHTML = '';
@@ -1322,17 +1302,17 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     pane.innerHTML =
       '<video id="lbNativeVideo" class="lb-video-player" controls playsinline webkit-playsinline preload="auto" src="' + escapeHtml(blobUrl) + '"></video>' +
       '<div class="lb-video-actions-bar">' +
-        '<span class="lb-video-hint">Ketuk ikon Play pada video</span>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<button type="button" class="lb-video-fallback-btn" onclick="retryLightboxVideo()">Muat Ulang</button>' +
-          '<a href="' + escapeHtml(viewUrl) + '" target="_blank" rel="noopener noreferrer" class="lb-video-fallback-btn">Buka di Drive</a>' +
-        '</div>' +
+      '<span class="lb-video-hint">Ketuk ikon Play pada video</span>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<button type="button" class="lb-video-fallback-btn" onclick="retryLightboxVideo()">Muat Ulang</button>' +
+      '<a href="' + escapeHtml(viewUrl) + '" target="_blank" rel="noopener noreferrer" class="lb-video-fallback-btn">Buka di Drive</a>' +
+      '</div>' +
       '</div>';
 
     var vidEl = document.getElementById('lbNativeVideo');
     if (vidEl) {
-      try { vidEl.load(); } catch (e) {}
-      vidEl.onerror = function() {
+      try { vidEl.load(); } catch (e) { }
+      vidEl.onerror = function () {
         renderDriveEmbedFallback(pane, post, 'Format video tidak didukung langsung oleh browser ini.');
       };
     }
@@ -1343,11 +1323,11 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     pane.innerHTML =
       '<iframe src="' + escapeHtml(post.videoEmbedUrl) + '" allow="autoplay; fullscreen" allowfullscreen></iframe>' +
       '<div class="lb-video-actions-bar">' +
-        '<span class="lb-video-hint">' + escapeHtml(noticeMsg || 'Pemutar Google Drive') + '</span>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<button type="button" class="lb-video-fallback-btn" onclick="retryLightboxVideo()">Coba Muat Ulang</button>' +
-          '<a href="' + escapeHtml(viewUrl) + '" target="_blank" rel="noopener noreferrer" class="lb-video-fallback-btn">Buka di Tab Baru</a>' +
-        '</div>' +
+      '<span class="lb-video-hint">' + escapeHtml(noticeMsg || 'Pemutar Google Drive') + '</span>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<button type="button" class="lb-video-fallback-btn" onclick="retryLightboxVideo()">Coba Muat Ulang</button>' +
+      '<a href="' + escapeHtml(viewUrl) + '" target="_blank" rel="noopener noreferrer" class="lb-video-fallback-btn">Buka di Tab Baru</a>' +
+      '</div>' +
       '</div>';
   }
 
@@ -1357,7 +1337,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     }
     var post = appState.activeLightboxPost;
     if (appState.videoBlobCache[post.driveFileId]) {
-      try { URL.revokeObjectURL(appState.videoBlobCache[post.driveFileId]); } catch (e) {}
+      try { URL.revokeObjectURL(appState.videoBlobCache[post.driveFileId]); } catch (e) { }
       delete appState.videoBlobCache[post.driveFileId];
     }
     appState.lightboxLoadSeq += 1;
@@ -1375,10 +1355,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     var viewUrl = post.driveViewUrl || post.downloadUrl || '#';
     pane.innerHTML =
       '<div class="lb-video-loader">' +
-        '<div class="boot-orb"></div>' +
-        '<div id="lbVideoLoadText">Menyiapkan video... 0%</div>' +
-        '<div class="lb-video-progress-track"><div id="lbVideoProgressFill" class="lb-video-progress-fill"></div></div>' +
-        '<a href="' + escapeHtml(viewUrl) + '" target="_blank" rel="noopener noreferrer" class="lb-video-fallback-btn">Atau buka langsung di Drive</a>' +
+      '<div class="boot-orb"></div>' +
+      '<div id="lbVideoLoadText">Menyiapkan video... 0%</div>' +
+      '<div class="lb-video-progress-track"><div id="lbVideoProgressFill" class="lb-video-progress-fill"></div></div>' +
+      '<a href="' + escapeHtml(viewUrl) + '" target="_blank" rel="noopener noreferrer" class="lb-video-fallback-btn">Atau buka langsung di Drive</a>' +
       '</div>';
 
     var chunkParts = [];
@@ -1390,7 +1370,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       }
 
       google.script.run
-        .withSuccessHandler(function(res) {
+        .withSuccessHandler(function (res) {
           if (currentSeq !== appState.lightboxLoadSeq) {
             return;
           }
@@ -1424,7 +1404,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
             renderHtml5VideoPlayer(pane, post, blobUrl);
           }
         })
-        .withFailureHandler(function(err) {
+        .withFailureHandler(function (err) {
           if (currentSeq !== appState.lightboxLoadSeq) {
             return;
           }
@@ -1453,7 +1433,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
   function handleToggleFavorite(postId) {
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (res && res.authError) {
           handleLogout();
           return;
@@ -1491,7 +1471,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           fetchAlbumModalData(false);
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         showToast('Gagal menyimpan favorit: ' + (err.message || err), true);
       })
       .toggleFavorite(appState.token, postId);
@@ -1520,7 +1500,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     delBtn.textContent = 'Menghapus...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (res && res.authError) {
           closeLightbox();
           handleLogout();
@@ -1540,7 +1520,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showToast((res && res.message) || 'Gagal menghapus momen.', true);
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         cancelDeleteConfirm();
         showToast('Kesalahan saat menghapus: ' + (err.message || err), true);
       })
@@ -1560,7 +1540,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     if (list.length === 0) {
       grid.innerHTML =
         '<div class="albums-empty-box">' +
-          '<p>Belum ada album perjalanan. Klik <strong>Buat Album</strong> untuk mulai mengelompokkan foto & video.</p>' +
+        '<p>Belum ada album perjalanan. Klik <strong>Buat Album</strong> untuk mulai mengelompokkan foto & video.</p>' +
         '</div>';
       return;
     }
@@ -1573,12 +1553,12 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
       if (alb.coverPost) {
         var cUrl = alb.coverPost.tipeMedia === 'VIDEO' ? alb.coverPost.thumbUrl : alb.coverPost.photoUrl;
-        coverHtml = '<img src="' + escapeHtml(cUrl) + '" alt="' + escapeHtml(alb.namaAlbum) + '" loading="lazy" onerror="handleMediaImgError(this, \'' + escapeHtml(alb.coverPost.driveFileId) + '\', \'' + escapeHtml(alb.coverPost.thumbUrl) + '\', \'' + escapeHtml(alb.coverPost.tipeMedia) + '\')">';
+        coverHtml = buildMediaImgTag(cUrl, alb.namaAlbum, alb.coverPost, true);
       } else {
         coverHtml =
           '<div class="album-empty-cover">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
-            '<span>Album Kosong</span>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
+          '<span>Album Kosong</span>' +
           '</div>';
       }
 
@@ -1588,15 +1568,15 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
       html +=
         '<button type="button" class="album-card' + (isActive ? ' is-active' : '') + '" onclick="selectAlbumFilter(\'' + escapeHtml(alb.idAlbum) + '\')">' +
-          '<div class="album-cover-box">' +
-            coverHtml +
-            '<span class="album-count-pill">' + alb.photoCount + ' Foto • ' + alb.videoCount + ' Video</span>' +
-          '</div>' +
-          '<div class="album-card-body">' +
-            '<h3 class="album-card-title">' + escapeHtml(alb.namaAlbum) + '</h3>' +
-            descHtml +
-            '<span class="album-card-author">Oleh ' + escapeHtml(alb.authorNama) + '</span>' +
-          '</div>' +
+        '<div class="album-cover-box">' +
+        coverHtml +
+        '<span class="album-count-pill">' + alb.photoCount + ' Foto • ' + alb.videoCount + ' Video</span>' +
+        '</div>' +
+        '<div class="album-card-body">' +
+        '<h3 class="album-card-title">' + escapeHtml(alb.namaAlbum) + '</h3>' +
+        descHtml +
+        '<span class="album-card-author">Oleh ' + escapeHtml(alb.authorNama) + '</span>' +
+        '</div>' +
         '</button>';
     }
 
@@ -1638,39 +1618,61 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   }
 
   function openAlbumGalleryModal(albumId) {
-    if (!albumId) {
+    openCollectionModal({
+      mode: 'ALBUM',
+      albumId: albumId
+    });
+  }
+
+  function openCollectionModal(opts) {
+    var cfg = opts || {};
+    var mode = cfg.mode || 'GALLERY';
+    var st = appState.albumModal;
+
+    if (mode === 'ALBUM' && !cfg.albumId) {
       return;
     }
-    var st = appState.albumModal;
+
     st.isOpen = true;
-    st.albumId = albumId;
-    st.filterType = 'ALL';
+    st.mode = mode;
+    st.albumId = (mode === 'ALBUM') ? cfg.albumId : '';
+    st.filterType = cfg.filterType || 'ALL';
+    st.query = cfg.query || '';
+    st.filterDate = cfg.filterDate || '';
     st.posts = [];
     st.offset = 0;
     st.hasMore = false;
     st.totalFiltered = 0;
 
-    // Cari metadata awal dari list agar header modal langsung terisi
-    var initialAlb = null;
-    for (var i = 0; i < appState.albums.length; i++) {
-      if (appState.albums[i].idAlbum === albumId) {
-        initialAlb = appState.albums[i];
-        break;
+    if (mode === 'ALBUM') {
+      var initialAlb = null;
+      for (var i = 0; i < appState.albums.length; i++) {
+        if (appState.albums[i].idAlbum === st.albumId) {
+          initialAlb = appState.albums[i];
+          break;
+        }
       }
+      st.album = initialAlb;
+    } else {
+      st.album = null;
     }
-    st.album = initialAlb;
+
+    document.getElementById('agSearchInput').value = st.query;
+    document.getElementById('agDateInput').value = st.filterDate;
+    document.getElementById('agResetFilterBtn').classList.toggle('hidden', !(st.query || st.filterDate));
 
     updateAlbumModalHeaderUI();
     updateAlbumModalFilterChips();
     cancelDeleteActiveAlbum();
 
     document.getElementById('agGalleryGrid').innerHTML =
-      '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat isi album...') + '</div>';
+      '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat momen...') + '</div>';
     document.getElementById('agEmptyState').classList.add('hidden');
     document.getElementById('agLoadMoreWrap').classList.add('hidden');
-    document.getElementById('agResultMeta').textContent = 'Memuat foto & video dalam album...';
+    document.getElementById('agResultMeta').textContent = 'Memuat foto & video...';
 
     document.getElementById('albumGalleryModal').classList.remove('hidden');
+    renderBentoStats();
     renderAlbumsSection();
     fetchAlbumModalData(false);
   }
@@ -1680,30 +1682,97 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     appState.albumModal.albumId = '';
     appState.albumModal.posts = [];
     document.getElementById('albumGalleryModal').classList.add('hidden');
+    renderBentoStats();
     renderAlbumsSection();
   }
 
   function updateAlbumModalHeaderUI() {
-    var alb = appState.albumModal.album;
-    if (!alb) {
-      document.getElementById('agModalMeta').textContent = 'Album Perjalanan';
-      document.getElementById('agModalTitle').textContent = 'Memuat Album...';
-      document.getElementById('agModalDesc').textContent = '';
-      document.getElementById('agDeleteBtn').classList.add('hidden');
+    var st = appState.albumModal;
+    var pickBtn = document.getElementById('agPickBtn');
+    var emptyPickBtn = document.getElementById('agEmptyPickBtn');
+    var delBtn = document.getElementById('agDeleteBtn');
+    var searchRow = document.getElementById('agSearchRow');
+    var uploadLabel = document.getElementById('agUploadBtnLabel');
+
+    if (st.mode === 'ALBUM') {
+      pickBtn.classList.remove('hidden');
+      emptyPickBtn.classList.remove('hidden');
+      searchRow.classList.add('hidden');
+      uploadLabel.textContent = 'Upload ke Album';
+
+      var alb = st.album;
+      if (!alb) {
+        document.getElementById('agModalMeta').textContent = 'Album Perjalanan';
+        document.getElementById('agModalTitle').textContent = 'Memuat Album...';
+        document.getElementById('agModalDesc').textContent = '';
+        delBtn.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('agModalMeta').textContent =
+        'Album oleh ' + alb.authorNama + ' • ' + alb.photoCount + ' Foto, ' + alb.videoCount + ' Video';
+      document.getElementById('agModalTitle').textContent = alb.namaAlbum;
+      document.getElementById('agModalDesc').textContent = alb.deskripsi || 'Menampilkan seluruh foto dan video di dalam album ini.';
+      if (alb.canDelete) {
+        delBtn.classList.remove('hidden');
+      } else {
+        delBtn.classList.add('hidden');
+      }
       return;
     }
 
-    document.getElementById('agModalMeta').textContent =
-      'Album oleh ' + alb.authorNama + ' • ' + alb.photoCount + ' Foto, ' + alb.videoCount + ' Video';
-    document.getElementById('agModalTitle').textContent = alb.namaAlbum;
-    document.getElementById('agModalDesc').textContent = alb.deskripsi || 'Menampilkan seluruh foto dan video di dalam album ini.';
+    pickBtn.classList.add('hidden');
+    emptyPickBtn.classList.add('hidden');
+    delBtn.classList.add('hidden');
+    searchRow.classList.remove('hidden');
+    uploadLabel.textContent = 'Posting Momen';
 
-    var delBtn = document.getElementById('agDeleteBtn');
-    if (alb.canDelete) {
-      delBtn.classList.remove('hidden');
-    } else {
-      delBtn.classList.add('hidden');
+    var metaTxt = 'Galeri Momen';
+    var titleTxt = 'Semua Momen Perjalanan';
+    var descTxt = 'Jelajahi, cari, dan filter seluruh foto maupun video perjalanan.';
+
+    if (st.filterType === 'PHOTO') {
+      metaTxt = 'Kategori Foto';
+      titleTxt = 'Foto Perjalanan';
+      descTxt = 'Seluruh koleksi foto momen perjalanan yang sudah diunggah.';
+    } else if (st.filterType === 'VIDEO') {
+      metaTxt = 'Kategori Video';
+      titleTxt = 'Video Momen';
+      descTxt = 'Seluruh koleksi video perjalanan yang siap diputar.';
+    } else if (st.filterType === 'FAVORITE') {
+      metaTxt = 'Koleksi Favorit';
+      titleTxt = 'Favorit / Sorotan';
+      descTxt = 'Kumpulan foto dan video yang Anda tandai sebagai favorit.';
     }
+    if (st.query) {
+      descTxt = 'Menampilkan hasil pencarian untuk "' + st.query + '".';
+    }
+
+    document.getElementById('agModalMeta').textContent = metaTxt;
+    document.getElementById('agModalTitle').textContent = titleTxt;
+    document.getElementById('agModalDesc').textContent = descTxt;
+  }
+
+  function applyModalSearch() {
+    var st = appState.albumModal;
+    st.query = document.getElementById('agSearchInput').value.trim();
+    st.filterDate = document.getElementById('agDateInput').value;
+    st.offset = 0;
+    document.getElementById('agResetFilterBtn').classList.toggle('hidden', !(st.query || st.filterDate));
+    updateAlbumModalHeaderUI();
+    fetchAlbumModalData(false);
+  }
+
+  function resetModalSearch() {
+    var st = appState.albumModal;
+    st.query = '';
+    st.filterDate = '';
+    st.offset = 0;
+    document.getElementById('agSearchInput').value = '';
+    document.getElementById('agDateInput').value = '';
+    document.getElementById('agResetFilterBtn').classList.add('hidden');
+    updateAlbumModalHeaderUI();
+    fetchAlbumModalData(false);
   }
 
   function updateAlbumModalFilterChips() {
@@ -1722,6 +1791,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     appState.albumModal.filterType = filterName;
     appState.albumModal.offset = 0;
     updateAlbumModalFilterChips();
+    if (appState.albumModal.mode !== 'ALBUM') {
+      updateAlbumModalHeaderUI();
+      renderBentoStats();
+    }
     fetchAlbumModalData(false);
   }
 
@@ -1734,7 +1807,10 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
   function fetchAlbumModalData(appendMode) {
     var st = appState.albumModal;
-    if (!st.isOpen || !st.albumId) {
+    if (!st.isOpen) {
+      return;
+    }
+    if (st.mode === 'ALBUM' && !st.albumId) {
       return;
     }
     var targetOffset = appendMode ? st.offset : 0;
@@ -1743,15 +1819,15 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       lmBtn.disabled = true;
       lmBtn.textContent = 'Memuat...';
     } else {
-      document.getElementById('agResultMeta').textContent = 'Memuat isi album...';
+      document.getElementById('agResultMeta').textContent = 'Memuat momen...';
       document.getElementById('agEmptyState').classList.add('hidden');
       document.getElementById('agLoadMoreWrap').classList.add('hidden');
       document.getElementById('agGalleryGrid').innerHTML =
-        '<div class="gallery-loading-span">' + buildLoadingStateHtml('Memuat isi album...') + '</div>';
+        '<div class="gallery-loading-span">' + buildLoadingStateHtml(st.mode === 'ALBUM' ? 'Memuat isi album...' : 'Memuat momen...') + '</div>';
     }
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (lmBtn) {
           lmBtn.disabled = false;
           lmBtn.textContent = 'Muat Lebih Banyak';
@@ -1765,11 +1841,11 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           return;
         }
         if (!res || !res.ok) {
-          showToast((res && res.message) || 'Gagal memuat isi album.', true);
+          showToast((res && res.message) || 'Gagal memuat momen.', true);
           return;
         }
 
-        if (res.activeAlbum) {
+        if (st.mode === 'ALBUM' && res.activeAlbum) {
           st.album = res.activeAlbum;
           updateAlbumModalHeaderUI();
         }
@@ -1783,16 +1859,18 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         st.offset = st.posts.length;
         renderAlbumModalGallery();
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         if (lmBtn) {
           lmBtn.disabled = false;
           lmBtn.textContent = 'Muat Lebih Banyak';
         }
-        showToast('Gagal memuat album: ' + (err.message || err), true);
+        showToast('Gagal memuat momen: ' + (err.message || err), true);
       })
       .getDashboardData(appState.token, {
-        filterAlbumId: st.albumId,
+        filterAlbumId: st.mode === 'ALBUM' ? st.albumId : '',
         filterType: st.filterType,
+        query: st.query,
+        filterDate: st.filterDate,
         limit: 12,
         offset: targetOffset
       });
@@ -1805,19 +1883,27 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     var loadWrap = document.getElementById('agLoadMoreWrap');
     var meta = document.getElementById('agResultMeta');
 
-    meta.textContent = 'Menampilkan ' + st.posts.length + ' dari ' + st.totalFiltered + ' momen di album ini';
+    meta.textContent = 'Menampilkan ' + st.posts.length + ' dari ' + st.totalFiltered + ' momen';
 
     if (st.posts.length === 0) {
       grid.innerHTML = '';
+      if (st.mode === 'ALBUM') {
+        document.getElementById('agEmptyTitle').textContent = 'Album ini belum memiliki momen';
+        document.getElementById('agEmptyDesc').textContent = 'Unggah banyak foto/video baru atau pilih dari momen yang sudah ada.';
+      } else {
+        document.getElementById('agEmptyTitle').textContent = 'Belum ada momen ditemukan';
+        document.getElementById('agEmptyDesc').textContent = 'Coba ubah filter atau mulai posting foto/video baru.';
+      }
       empty.classList.remove('hidden');
       loadWrap.classList.add('hidden');
       return;
     }
 
     empty.classList.add('hidden');
+    var showChip = (st.mode !== 'ALBUM');
     var html = '';
     for (var i = 0; i < st.posts.length; i++) {
-      html += buildMomentCardHtml(st.posts[i], false);
+      html += buildMomentCardHtml(st.posts[i], showChip);
     }
     grid.innerHTML = html;
 
@@ -1829,7 +1915,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   }
 
   function openUploadForActiveAlbum() {
-    var targetId = appState.albumModal.isOpen ? appState.albumModal.albumId : '';
+    var targetId = (appState.albumModal.isOpen && appState.albumModal.mode === 'ALBUM') ? appState.albumModal.albumId : '';
     openUploadModal(targetId);
   }
 
@@ -1865,7 +1951,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     btn.textContent = 'Menyimpan...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         btn.disabled = false;
         btn.textContent = 'Buat Album';
         if (res && res.authError) {
@@ -1888,7 +1974,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           alertBox.classList.remove('hidden');
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         btn.disabled = false;
         btn.textContent = 'Buat Album';
         alertBox.textContent = 'Kesalahan koneksi: ' + (err.message || err);
@@ -1908,7 +1994,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     btn.textContent = 'Menyimpan...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         btn.disabled = false;
         btn.textContent = 'Simpan';
         if (res && res.authError) {
@@ -1937,7 +2023,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showToast((res && res.message) || 'Gagal memperbarui album.', true);
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         btn.disabled = false;
         btn.textContent = 'Simpan';
         showToast('Gagal menyimpan album: ' + (err.message || err), true);
@@ -1965,7 +2051,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     document.getElementById('pickMediaModal').classList.remove('hidden');
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (res && res.authError) {
           closePickMediaModal();
           handleLogout();
@@ -1980,8 +2066,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         if (items.length === 0) {
           body.innerHTML =
             '<div class="albums-empty-box">' +
-              '<p>Semua foto & video Anda sudah berada di album ini, atau Anda belum mengunggah momen baru.</p>' +
-              '<button type="button" class="cta-pill-btn" style="margin-top:10px;" onclick="closePickMediaModal(); openUploadForActiveAlbum();">+ Upload Banyak Foto/Video Baru</button>' +
+            '<p>Semua foto & video Anda sudah berada di album ini, atau Anda belum mengunggah momen baru.</p>' +
+            '<button type="button" class="cta-pill-btn" style="margin-top:10px;" onclick="closePickMediaModal(); openUploadForActiveAlbum();">+ Upload Banyak Foto/Video Baru</button>' +
             '</div>';
           return;
         }
@@ -1990,7 +2076,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         footer.classList.remove('hidden');
         renderPickMediaRows();
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         body.innerHTML = '<div class="albums-empty-box">Gagal memuat: ' + escapeHtml(err.message || err) + '</div>';
       })
       .getMyMomentsForAlbumPicker(appState.token, targetAlbumId);
@@ -2009,14 +2095,14 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
       html +=
         '<label class="pick-media-row' + (isChecked ? ' is-checked' : '') + '">' +
-          '<input type="checkbox" class="pick-checkbox"' + (isChecked ? ' checked' : '') + ' onchange="togglePickMediaItem(\'' + escapeHtml(it.idPost) + '\', this.checked)">' +
-          '<div class="pick-media-thumb">' +
-            '<img src="' + escapeHtml(thumb) + '" alt="' + escapeHtml(it.judul) + '" loading="lazy" onerror="handleMediaImgError(this, \'' + escapeHtml(it.driveFileId) + '\', \'' + escapeHtml(it.thumbUrl) + '\', \'' + escapeHtml(it.tipeMedia) + '\')">' +
-          '</div>' +
-          '<div class="pick-media-info">' +
-            '<strong>' + escapeHtml(it.judul) + '</strong>' +
-            '<span>' + escapeHtml(it.tipeMedia) + ' • ' + escapeHtml(it.tanggalPosting) + ' • ' + escapeHtml(curAlbInfo) + '</span>' +
-          '</div>' +
+        '<input type="checkbox" class="pick-checkbox"' + (isChecked ? ' checked' : '') + ' onchange="togglePickMediaItem(\'' + escapeHtml(it.idPost) + '\', this.checked)">' +
+        '<div class="pick-media-thumb">' +
+        buildMediaImgTag(thumb, it.judul, it, true) +
+        '</div>' +
+        '<div class="pick-media-info">' +
+        '<strong>' + escapeHtml(it.judul) + '</strong>' +
+        '<span>' + escapeHtml(it.tipeMedia) + ' • ' + escapeHtml(it.tanggalPosting) + ' • ' + escapeHtml(curAlbInfo) + '</span>' +
+        '</div>' +
         '</label>';
     }
     body.innerHTML = html;
@@ -2071,7 +2157,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     subBtn.textContent = 'Menyimpan ' + selectedIds.length + ' momen...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (res && res.authError) {
           closePickMediaModal();
           handleLogout();
@@ -2091,7 +2177,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showToast((res && res.message) || 'Gagal memasukkan momen ke album.', true);
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         updatePickMediaCounter();
         showToast('Kesalahan: ' + (err.message || err), true);
       })
@@ -2129,7 +2215,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     btn.textContent = 'Menghapus...';
 
     google.script.run
-      .withSuccessHandler(function(res) {
+      .withSuccessHandler(function (res) {
         if (res && res.authError) {
           closeAlbumGalleryModal();
           handleLogout();
@@ -2146,7 +2232,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
           showToast((res && res.message) || 'Gagal menghapus album.', true);
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         cancelDeleteActiveAlbum();
         showToast('Gagal menghapus album: ' + (err.message || err), true);
       })
@@ -2163,7 +2249,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     toast.textContent = message;
     container.appendChild(toast);
 
-    setTimeout(function() {
+    setTimeout(function () {
       if (toast.parentNode) {
         toast.parentNode.removeChild(toast);
       }

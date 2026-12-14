@@ -574,7 +574,8 @@ function formatPostRow_(row, currentUser, albumMap) {
     canDelete: Boolean(isOwner),
     idAlbum: idAlbum,
     albumNama: albumNama,
-    photoUrl: 'https://lh3.googleusercontent.com/d/' + driveId + '=w1000',
+    photoUrl: 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1000',
+    lh3Url: 'https://lh3.googleusercontent.com/d/' + driveId + '=w1000',
     thumbUrl: 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w800',
     videoEmbedUrl: 'https://drive.google.com/file/d/' + driveId + '/preview',
     driveViewUrl: 'https://drive.google.com/file/d/' + driveId + '/view',
@@ -583,7 +584,50 @@ function formatPostRow_(row, currentUser, albumMap) {
 }
 
 /**
- * API: Mengambil data dashboard, Pintasan Harian Otomatis, Daftar Album, Statistik 3 Kartu,
+ * Hash deterministik sederhana untuk merotasi daftar Sorotan secara konsisten per tanggal.
+ */
+function seededScoreForDay_(dateStr, idStr) {
+  var input = String(dateStr) + ':' + String(idStr);
+  var h = 2166136261;
+  for (var i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = (h * 16777619) >>> 0;
+  }
+  return h;
+}
+
+/**
+ * Membangun daftar Sorotan harian otomatis dari seluruh foto & video yang sudah ada.
+ * Jika ada unggahan baru pada hari ini, item tersebut tampil di awal dan sisanya
+ * diisi rotasi harian dari momen-momen sebelumnya.
+ */
+function buildDailySorotanItems_(allFormatted, todayStr, maxCount) {
+  if (!allFormatted || allFormatted.length === 0) {
+    return [];
+  }
+  var todayItems = [];
+  var olderItems = [];
+  for (var i = 0; i < allFormatted.length; i++) {
+    var item = allFormatted[i];
+    if (item.tanggalPosting === todayStr) {
+      todayItems.push(item);
+    } else {
+      olderItems.push(item);
+    }
+  }
+
+  olderItems.sort(function(a, b) {
+    var sa = seededScoreForDay_(todayStr, a.idPost);
+    var sb = seededScoreForDay_(todayStr, b.idPost);
+    return sa < sb ? -1 : (sa > sb ? 1 : 0);
+  });
+
+  var combined = todayItems.concat(olderItems);
+  return combined.slice(0, maxCount || 10);
+}
+
+/**
+ * API: Mengambil data dashboard, Sorotan Harian Otomatis, Daftar Album, Statistik 3 Kartu,
  * Sorotan Utama, dan Galeri dengan Search, Filter & Pagination di backend.
  */
 function getDashboardData(token, params) {
@@ -603,7 +647,8 @@ function getDashboardData(token, params) {
   var offset = Math.max(parseInt(opts.offset, 10) || 0, 0);
 
   var todayStr = getDateStr_(new Date());
-  var shortcutDate = String(opts.shortcutDate || todayStr).trim();
+  var requestedShortcutDate = String(opts.shortcutDate || 'AUTO').trim();
+  var shortcutDate = requestedShortcutDate || 'AUTO';
 
   var albumBundle = getAlbumMap_(ss, user);
   var albumMap = albumBundle.map;
@@ -626,9 +671,8 @@ function getDashboardData(token, params) {
   var totalVideos = 0;
   var totalFavorites = 0;
   var todayCount = 0;
-  var dailyShortcuts = [];
+  var dateShortcuts = [];
   var dateSet = {};
-  dateSet[todayStr] = true;
 
   var featuredCandidate = null;
   var latestFavorite = null;
@@ -655,8 +699,8 @@ function getDashboardData(token, params) {
     if (item.tanggalPosting === todayStr) {
       todayCount++;
     }
-    if (item.tanggalPosting === shortcutDate) {
-      dailyShortcuts.push(item);
+    if (shortcutDate !== 'AUTO' && item.tanggalPosting === shortcutDate) {
+      dateShortcuts.push(item);
     }
 
     if (item.idAlbum && albumMap[item.idAlbum]) {
@@ -673,6 +717,7 @@ function getDashboardData(token, params) {
           tipeMedia: item.tipeMedia,
           driveFileId: item.driveFileId,
           photoUrl: item.photoUrl,
+          lh3Url: item.lh3Url,
           thumbUrl: item.thumbUrl
         };
       }
@@ -682,6 +727,9 @@ function getDashboardData(token, params) {
   var availableDates = Object.keys(dateSet).sort(function(a, b) {
     return a < b ? 1 : (a > b ? -1 : 0);
   });
+
+  var dailyAutoSorotan = buildDailySorotanItems_(allFormatted, todayStr, 10);
+  var dailyShortcuts = (shortcutDate === 'AUTO') ? dailyAutoSorotan : dateShortcuts;
 
   // Eksekusi Search & Filter murni di backend
   var filtered = [];
@@ -721,17 +769,18 @@ function getDashboardData(token, params) {
 
   var totalFiltered = filtered.length;
   var paged = filtered.slice(offset, offset + limit);
+  var dailyFeatured = (dailyAutoSorotan.length > 0) ? dailyAutoSorotan[0] : (latestFavorite || featuredCandidate);
 
   return {
     ok: true,
     user: user,
     todayStr: todayStr,
     shortcutDate: shortcutDate,
-    availableDates: availableDates.slice(0, 14),
+    availableDates: availableDates.slice(0, 12),
     dailyShortcuts: dailyShortcuts,
     albums: albumBundle.list,
     activeAlbum: (filterAlbumId && albumMap[filterAlbumId]) ? albumMap[filterAlbumId] : null,
-    featuredPost: latestFavorite || featuredCandidate,
+    featuredPost: dailyFeatured,
     stats: {
       totalAll: allFormatted.length,
       totalPhotos: totalPhotos,
@@ -1006,6 +1055,11 @@ function getPhotoFallbackDataUrl(token, fileId) {
 
   try {
     var file = DriveApp.getFileById(String(fileId));
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {
+      // Tetap lanjut bila domain membatasi sharing publik
+    }
     var blob = file.getBlob();
     var contentType = String(blob.getContentType() || '');
     if (contentType.indexOf('image/') !== 0) {
@@ -1042,6 +1096,11 @@ function getVideoStreamChunk(token, fileId, offset, chunkSize) {
 
   try {
     var file = DriveApp.getFileById(String(fileId));
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {
+      // Tetap lanjut bila domain membatasi sharing publik
+    }
     var blob = file.getBlob();
     var allBytes = blob.getBytes();
     var totalBytes = allBytes.length;

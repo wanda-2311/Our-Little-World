@@ -197,9 +197,9 @@
 
         <div class="nav-links-desktop">
           <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionBeranda')">Beranda</button>
-          <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionPintasan')">Pintasan Hari Ini</button>
+          <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionPintasan')">Sorotan</button>
           <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionAlbum')">Album</button>
-          <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionGaleri')">Galeri</button>
+          <button type="button" class="nav-link-btn" onclick="openGalleryModal('ALL')">Galeri</button>
         </div>
 
         <div class="nav-actions">
@@ -239,13 +239,13 @@
               <div class="overflow-divider"></div>
               <button type="button" class="overflow-item mobile-only-item" onclick="scrollToSection('sectionPintasan'); closeOverflowMenu();">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>Pintasan Hari Ini</span>
+                <span>Sorotan</span>
               </button>
               <button type="button" class="overflow-item mobile-only-item" onclick="scrollToSection('sectionAlbum'); closeOverflowMenu();">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                 <span>Album Perjalanan</span>
               </button>
-              <button type="button" class="overflow-item mobile-only-item" onclick="scrollToSection('sectionGaleri'); closeOverflowMenu();">
+              <button type="button" class="overflow-item mobile-only-item" onclick="openGalleryModal('ALL'); closeOverflowMenu();">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                 <span>Semua Galeri</span>
               </button>
@@ -384,14 +384,14 @@
         </div>
       </section>
 
-      <!-- PINTASAN OTOMATIS HARI INI -->
-      <section id="sectionPintasan" class="shortcuts-section" aria-label="Pintasan Otomatis Harian">
+      <!-- SOROTAN OTOMATIS HARIAN -->
+      <section id="sectionPintasan" class="shortcuts-section" aria-label="Sorotan Harian Otomatis">
         <div class="section-header-row">
           <div class="section-title-group">
             <span class="live-dot"></span>
             <div>
-              <h2 class="section-heading">Pintasan Otomatis Hari Ini</h2>
-              <p id="shortcutSubLabel" class="section-subheading">Setiap foto & video yang diposting hari ini otomatis muncul di sini.</p>
+              <h2 class="section-heading">Sorotan</h2>
+              <p id="shortcutSubLabel" class="section-subheading">Pilihan foto &amp; video yang diperbarui otomatis setiap hari.</p>
             </div>
           </div>
 
@@ -440,59 +440,6 @@
 
         <div id="albumsGrid" class="albums-grid">
           <!-- Kartu album dirender dinamis -->
-        </div>
-      </section>
-
-      <!-- GALERI MOMEN PERJALANAN -->
-      <section id="sectionGaleri" class="gallery-section" aria-label="Galeri Momen Perjalanan">
-        <div class="gallery-toolbar">
-          <div>
-            <h2 class="section-heading">Galeri Momen</h2>
-            <p id="galleryResultMeta" class="section-subheading">Memuat momen perjalanan...</p>
-          </div>
-
-          <div class="gallery-controls">
-            <div class="filter-chip-group" role="group" aria-label="Filter tipe media">
-              <button type="button" class="filter-chip active" data-filter="ALL" onclick="setCategoryFilter('ALL')">Semua</button>
-              <button type="button" class="filter-chip" data-filter="PHOTO" onclick="setCategoryFilter('PHOTO')">Foto</button>
-              <button type="button" class="filter-chip" data-filter="VIDEO" onclick="setCategoryFilter('VIDEO')">Video</button>
-              <button type="button" class="filter-chip" data-filter="FAVORITE" onclick="setCategoryFilter('FAVORITE')">Favorit</button>
-            </div>
-
-            <div class="date-filter-wrap">
-              <input type="date" id="galleryDateInput" class="date-input-ctrl" title="Filter berdasarkan tanggal" onchange="handleGalleryDateChange()">
-              <button type="button" id="resetDateBtn" class="btn-ghost-sm hidden" onclick="resetGalleryDate()">Semua Tgl</button>
-            </div>
-
-            <button type="button" class="btn-ghost-sm" title="Segarkan dari server" onclick="forceRefreshData()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-              </svg>
-              <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="galleryGrid" class="gallery-grid">
-          <!-- Kartu momen di-render dinamis -->
-        </div>
-
-        <div id="galleryEmptyState" class="empty-state hidden">
-          <div class="empty-icon-ring">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-              <rect x="3" y="3" width="18" height="18" rx="3"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <path d="M21 15l-5-5L5 21"/>
-            </svg>
-          </div>
-          <h3 id="emptyStateTitle">Belum ada momen perjalanan</h3>
-          <p id="emptyStateDesc">Mulai abadikan foto atau video perjalanan Anda hari ini.</p>
-          <button type="button" class="cta-pill-btn" onclick="openUploadModal()">+ Posting Momen Sekarang</button>
-        </div>
-
-        <div id="loadMoreWrap" class="load-more-wrap hidden">
-          <button type="button" id="loadMoreBtn" class="btn-outline-purple" onclick="loadMorePosts()">Muat Lebih Banyak</button>
         </div>
       </section>
 
@@ -743,7 +690,7 @@
       </div>
 
       <div class="ag-toolbar">
-        <div class="filter-chip-group" role="group" aria-label="Filter isi album">
+        <div id="agFilterWrap" class="filter-chip-group" role="group" aria-label="Filter isi">
           <button type="button" class="filter-chip ag-filter-chip active" data-ag-filter="ALL" onclick="setAlbumModalFilter('ALL')">Semua</button>
           <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="PHOTO" onclick="setAlbumModalFilter('PHOTO')">Foto</button>
           <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="VIDEO" onclick="setAlbumModalFilter('VIDEO')">Video</button>
@@ -751,11 +698,11 @@
         </div>
 
         <div class="ag-actions">
-          <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">
+          <button type="button" id="agUploadBtn" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-            <span>Upload ke Album</span>
+            <span id="agUploadBtnLabel">Upload ke Album</span>
           </button>
-          <button type="button" class="btn-outline-sm" onclick="openPickMediaModal()">
+          <button type="button" id="agPickBtn" class="btn-outline-sm" onclick="openPickMediaModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
             <span>Pilih dari Galeri</span>
           </button>
@@ -763,6 +710,13 @@
             <span>Hapus Album</span>
           </button>
         </div>
+      </div>
+
+      <div id="agSearchRow" class="ag-search-row hidden">
+        <input type="text" id="agSearchInput" class="plain-input ag-search-input" placeholder="Cari judul, lokasi, atau cerita..." onkeydown="if(event.key==='Enter'){event.preventDefault(); applyModalSearch();}">
+        <input type="date" id="agDateInput" class="date-input-ctrl" title="Filter tanggal" onchange="applyModalSearch()">
+        <button type="button" class="btn-primary-purple btn-sm-pill" onclick="applyModalSearch()">Cari</button>
+        <button type="button" id="agResetFilterBtn" class="btn-ghost-sm hidden" onclick="resetModalSearch()">Reset</button>
       </div>
 
       <div id="agConfirmDeleteBox" class="confirm-delete-box hidden" style="margin-bottom:12px;">
@@ -774,7 +728,7 @@
       </div>
 
       <div class="ag-scroll-body">
-        <p id="agResultMeta" class="section-subheading" style="margin-bottom:12px;">Memuat isi album...</p>
+        <p id="agResultMeta" class="section-subheading" style="margin-bottom:12px;">Memuat isi...</p>
         <div id="agGalleryGrid" class="gallery-grid ag-grid"></div>
 
         <div id="agEmptyState" class="empty-state hidden">
@@ -783,11 +737,11 @@
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
             </svg>
           </div>
-          <h3>Album ini belum memiliki momen</h3>
-          <p>Unggah banyak foto/video baru atau pilih dari momen yang sudah ada.</p>
+          <h3 id="agEmptyTitle">Belum ada momen</h3>
+          <p id="agEmptyDesc">Unggah foto atau video baru untuk mengisi bagian ini.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">+ Upload ke Album</button>
-            <button type="button" class="btn-outline-sm" onclick="openPickMediaModal()">Pilih dari Galeri</button>
+            <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">+ Posting Momen</button>
+            <button type="button" id="agEmptyPickBtn" class="btn-outline-sm" onclick="openPickMediaModal()">Pilih dari Galeri</button>
           </div>
         </div>
 
