@@ -2815,4 +2815,289 @@
   .gallery-loading-span {
     grid-column: 1 / -1;
   }
+
+  /* =========================================================
+     BOTTOM DOCK MOBILE MENU & PWA INSTALL BANNER (AUTO-FIT)
+     ========================================================= */
+  .mobile-bottom-dock {
+    display: none;
+  }
+
+  .pwa-install-banner {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: min(390px, calc(100vw - 40px));
+    max-width: calc(100vw - 20px);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(41, 22, 78, 0.96), rgba(19, 10, 36, 0.98));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(216, 180, 254, 0.34);
+    box-shadow: 0 20px 44px rgba(5, 2, 14, 0.72), 0 0 24px rgba(124, 58, 237, 0.24);
+    z-index: 48;
+  }
+
+  .pwa-banner-emblem {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+  }
+
+  .pwa-banner-emblem svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .pwa-banner-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pwa-banner-copy strong {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .pwa-banner-copy span {
+    font-size: 0.74rem;
+    color: #DDD6FE;
+    line-height: 1.32;
+    word-break: break-word;
+  }
+
+  .pwa-banner-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pwa-install-btn {
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #8B5CF6, #C084FC);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 8px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.45);
+    transition: var(--trans);
+  }
+
+  .pwa-install-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(168, 85, 247, 0.55);
+  }
+
+  .pwa-dismiss-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(216, 180, 254, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: #E9D5FF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: var(--trans);
+  }
+
+  .pwa-dismiss-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pwa-dismiss-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+  }
+
+  @media (max-width: 768px) {
+    .mobile-fab {
+      display: none !important;
+    }
+
+    .main-canvas {
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
+    }
+
+    .toast-container {
+      bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: end;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: auto;
+      max-width: calc(100vw - 20px);
+      margin: 0 auto;
+      padding: 6px 6px 8px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(28, 16, 52, 0.94), rgba(15, 9, 28, 0.97));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      box-shadow: 0 18px 42px rgba(5, 2, 14, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      z-index: 42;
+      box-sizing: border-box;
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      padding: 6px 2px 4px;
+      border: none;
+      background: transparent;
+      color: rgba(216, 198, 248, 0.72);
+      font-family: inherit;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: var(--trans);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dock-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .dock-item span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dock-item.active {
+      color: #FFFFFF;
+    }
+
+    .dock-item.active svg {
+      color: #E879F9;
+      transform: translateY(-1px);
+    }
+
+    .dock-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #C084FC, #F5D0FE);
+      box-shadow: 0 0 8px rgba(216, 180, 254, 0.85);
+    }
+
+    .dock-item-cta {
+      margin-top: -20px;
+      padding-top: 0;
+      color: #F5D0FE;
+    }
+
+    .dock-item-cta.active::after {
+      display: none;
+    }
+
+    .dock-cta-orb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7C3AED, #C084FC);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.65), 0 0 0 4px rgba(17, 10, 31, 0.94);
+      transition: var(--trans);
+    }
+
+    .dock-cta-orb svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .dock-item-cta:active .dock-cta-orb {
+      transform: scale(0.94);
+    }
+
+    .pwa-install-banner {
+      left: 10px;
+      right: 10px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      width: auto;
+      max-width: calc(100vw - 20px);
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 18px;
+    }
+
+    body.olw-dock-visible .pwa-install-banner {
+      bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 380px) {
+    .pwa-install-banner {
+      padding: 9px 10px;
+      gap: 8px;
+    }
+
+    .pwa-banner-emblem {
+      width: 34px;
+      height: 34px;
+    }
+
+    .pwa-banner-copy strong {
+      font-size: 0.8rem;
+    }
+
+    .pwa-banner-copy span {
+      font-size: 0.68rem;
+    }
+
+    .pwa-install-btn {
+      font-size: 0.72rem;
+      padding: 7px 10px;
+    }
+
+    .dock-item {
+      font-size: 0.62rem;
+    }
+  }
 </style>

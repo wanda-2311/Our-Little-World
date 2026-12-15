@@ -1,4 +1,4 @@
-var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+  var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
   var TOKEN_STORAGE_KEY = 'olw_session_token';
   var memoryTokenFallback = '';
 
@@ -35,6 +35,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     pickSelectedIds: {},
     preselectedAlbumId: '',
     activeLightboxPost: null,
+    deferredInstallPrompt: null,
+    isIosPwaMode: false,
     albumModal: {
       isOpen: false,
       mode: 'ALBUM',
@@ -76,6 +78,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
   document.addEventListener('DOMContentLoaded', function () {
     bindUploadDropZone();
+    setupPwaInstallFlow();
     var savedToken = getStoredToken();
     if (!savedToken) {
       showAuthView();
@@ -120,6 +123,7 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
   function showAuthView() {
     showBootScreen(false);
+    document.body.classList.remove('olw-dock-visible');
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('authView').classList.remove('hidden');
   }
@@ -136,6 +140,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     showBootScreen(false);
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
+    document.body.classList.add('olw-dock-visible');
+    setMobileDockActive('beranda');
 
     fetchDashboardData(false);
   }
@@ -277,9 +283,28 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
     document.getElementById('overflowDropdown').classList.add('hidden');
   }
 
+  function setMobileDockActive(tabKey) {
+    var dock = document.getElementById('mobileBottomDock');
+    if (!dock) {
+      return;
+    }
+    var items = dock.querySelectorAll('.dock-item[data-dock-tab]');
+    for (var i = 0; i < items.length; i++) {
+      var key = items[i].getAttribute('data-dock-tab');
+      items[i].classList.toggle('active', key === tabKey);
+    }
+  }
+
   function scrollToSection(sectionId, ev) {
     if (ev && ev.preventDefault) {
       ev.preventDefault();
+    }
+    if (sectionId === 'sectionBeranda') {
+      setMobileDockActive('beranda');
+    } else if (sectionId === 'sectionPintasan') {
+      setMobileDockActive('sorotan');
+    } else if (sectionId === 'sectionAlbum') {
+      setMobileDockActive('album');
     }
     var target = document.getElementById(sectionId);
     if (target) {
@@ -1633,6 +1658,8 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
       return;
     }
 
+    setMobileDockActive(mode === 'ALBUM' ? 'album' : 'galeri');
+
     st.isOpen = true;
     st.mode = mode;
     st.albumId = (mode === 'ALBUM') ? cfg.albumId : '';
@@ -2237,6 +2264,171 @@ var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         showToast('Gagal menghapus album: ' + (err.message || err), true);
       })
       .deleteAlbum(appState.token, targetAlbumId);
+  }
+
+  /* =========================================================
+     PWA SERVICE WORKER & AUTO-FIT INSTALL BANNER
+     ========================================================= */
+  var PWA_DISMISS_STORAGE_KEY = 'olw_pwa_banner_dismissed_at';
+  var PWA_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function isStandalonePwaRunning() {
+    var displayStandalone = false;
+    try {
+      displayStandalone = Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    } catch (e) {}
+    return displayStandalone || window.navigator.standalone === true;
+  }
+
+  function isVercelPwaSupportedOrigin() {
+    var hasGas = Boolean(window.google && window.google.script && window.google.script.run);
+    var isHttp = String(window.location.protocol || '').indexOf('http') === 0;
+    return isHttp && (Boolean(window.OLW_IS_VERCEL_BRIDGE) || !hasGas);
+  }
+
+  function isIosMobileBrowser() {
+    var ua = String(window.navigator.userAgent || '').toLowerCase();
+    return /iphone|ipad|ipod/.test(ua);
+  }
+
+  function isPwaBannerDismissedRecently() {
+    try {
+      var raw = window.localStorage.getItem(PWA_DISMISS_STORAGE_KEY);
+      if (!raw) {
+        return false;
+      }
+      var ts = Number(raw);
+      return isFinite(ts) && (Date.now() - ts) < PWA_DISMISS_TTL_MS;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hidePwaInstallBanner() {
+    var banner = document.getElementById('pwaInstallBanner');
+    if (banner) {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function showPwaInstallBanner(iosGuideMode) {
+    if (isStandalonePwaRunning() || isPwaBannerDismissedRecently()) {
+      return;
+    }
+    var banner = document.getElementById('pwaInstallBanner');
+    var titleEl = document.getElementById('pwaBannerTitle');
+    var descEl = document.getElementById('pwaBannerDesc');
+    var actionBtn = document.getElementById('pwaInstallActionBtn');
+    if (!banner) {
+      return;
+    }
+
+    if (iosGuideMode) {
+      if (titleEl) {
+        titleEl.textContent = 'Pasang di Layar Utama';
+      }
+      if (descEl) {
+        descEl.textContent = 'Ketuk Bagikan lalu pilih Tambah ke Layar Utama.';
+      }
+      if (actionBtn) {
+        actionBtn.textContent = 'Panduan';
+      }
+    } else {
+      if (titleEl) {
+        titleEl.textContent = 'Pasang Our Little World';
+      }
+      if (descEl) {
+        descEl.textContent = 'Akses cepat seperti aplikasi dari layar utama HP.';
+      }
+      if (actionBtn) {
+        actionBtn.textContent = 'Pasang';
+      }
+    }
+    banner.classList.remove('hidden');
+  }
+
+  function setupPwaInstallFlow() {
+    if (!isVercelPwaSupportedOrigin()) {
+      return;
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function () {
+        // Abaikan jika SW gagal registrasi di environment preview
+      });
+    }
+
+    if (isStandalonePwaRunning()) {
+      hidePwaInstallBanner();
+      return;
+    }
+
+    var menuBtn = document.getElementById('pwaInstallMenuBtn');
+
+    window.addEventListener('beforeinstallprompt', function (ev) {
+      ev.preventDefault();
+      appState.deferredInstallPrompt = ev;
+      appState.isIosPwaMode = false;
+      if (menuBtn) {
+        menuBtn.classList.remove('hidden');
+      }
+      showPwaInstallBanner(false);
+    });
+
+    window.addEventListener('appinstalled', function () {
+      appState.deferredInstallPrompt = null;
+      hidePwaInstallBanner();
+      if (menuBtn) {
+        menuBtn.classList.add('hidden');
+      }
+      showToast('Our Little World berhasil dipasang di perangkat Anda!');
+    });
+
+    if (isIosMobileBrowser()) {
+      setTimeout(function () {
+        if (!appState.deferredInstallPrompt && !isStandalonePwaRunning()) {
+          appState.isIosPwaMode = true;
+          if (menuBtn) {
+            menuBtn.classList.remove('hidden');
+          }
+          showPwaInstallBanner(true);
+        }
+      }, 1100);
+    }
+  }
+
+  function promptPwaInstall() {
+    if (appState.deferredInstallPrompt) {
+      var deferred = appState.deferredInstallPrompt;
+      appState.deferredInstallPrompt = null;
+      deferred.prompt();
+      if (deferred.userChoice && typeof deferred.userChoice.then === 'function') {
+        deferred.userChoice.then(function (choiceResult) {
+          if (choiceResult && choiceResult.outcome === 'accepted') {
+            hidePwaInstallBanner();
+            var menuBtn = document.getElementById('pwaInstallMenuBtn');
+            if (menuBtn) {
+              menuBtn.classList.add('hidden');
+            }
+          }
+        }).catch(function () {});
+      }
+      return;
+    }
+
+    if (appState.isIosPwaMode || isIosMobileBrowser()) {
+      showToast('Di Safari: ketuk ikon Bagikan (kotak + panah atas), lalu pilih "Tambah ke Layar Utama".');
+      return;
+    }
+
+    showToast('Gunakan menu browser lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".');
+  }
+
+  function dismissPwaInstallBanner() {
+    hidePwaInstallBanner();
+    try {
+      window.localStorage.setItem(PWA_DISMISS_STORAGE_KEY, String(Date.now()));
+    } catch (e) {}
   }
 
   /* =========================================================

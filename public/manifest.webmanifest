@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Our Little World — Travel Moments",
+  "short_name": "Our Little World",
+  "description": "Abadikan setiap langkah perjalanan, foto, video, dan album cerita bersama.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0D0817",
+  "theme_color": "#7C3AED",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

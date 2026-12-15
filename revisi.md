@@ -1,2 +1,3 @@
-# Log Revisi Aktif
-*(Tidak ada draft revisi yang tertunda — Modal untuk 3 kartu kategori, penghapusan galeri bawah Home Page, serta fitur Sorotan rotasi harian otomatis sudah diterapkan di Apps Script dan Vercel serta disinkronkan ke `prd.md`.)*
+# Log Revisi Aktif — Our Little World
+
+Status: **Bersih / Selesai** (Revisi 12 — Installable PWA, Mobile Auto-Fit Install Banner & Bottom Dock Mobile Menu telah diterapkan ke Apps Script dan Vercel `public/`, serta tersinkron ke `prd.md`).
