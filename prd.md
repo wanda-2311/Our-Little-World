@@ -1,180 +1,182 @@
-# PRD: DompetKu — Aplikasi Pencatat Keuangan Pribadi
+# Product Requirements Document (PRD) — Our Little World
 
 ---
 
 # ZONA ATAS: SPESIFIKASI KEBUTUHAN PRODUK (BLUEPRINT AWAL)
 
 ## 1. Nama Projek & Problem Statement
-- **Nama Aplikasi:** **DompetKu**
-- **Masalah yang Diselesaikan:** Mencatat pemasukan, pengeluaran, target tabungan/dana darurat, serta cicilan bulanan secara manual atau terpisah sering menyebabkan saldo tidak akurat, lupa tanggal jatuh tempo cicilan, dan sulit memantau progres tabungan saat berpindah antara HP dan Laptop.
-- **Solusi:** Aplikasi keuangan pribadi berbasis Web App Mobile-Friendly (responsif di HP & Laptop) yang terhubung langsung ke Google Sheets. Seluruh data sinkron otomatis antar perangkat, tampilan mengikuti gaya elegan **Dark Ungu** sesuai referensi visual, dan dapat dipasang ke layar utama HP (*Add to Home Screen*) layaknya aplikasi Android (APK).
+- **Nama Aplikasi:** **Our Little World**
+- **Masalah yang Diselesaikan:** Pengguna membutuhkan wadah pribadi/komunitas yang aman, praktis, dan estetis untuk menyimpan dan membagikan momen perjalanan (foto dan video) agar mudah diakses baik dari laptop maupun HP, lengkap dengan akses cepat (*pintasan otomatis harian*) untuk setiap momen yang diunggah setiap harinya tanpa harus menggulir galeri panjang.
+- **Target Perangkat:** Responsif Penuh (Mobile-First untuk HP sekaligus lebar & proporsional di layar Laptop/Desktop).
 
-## 2. Peran Pengguna
-- **Pemilik Tunggal (Pribadi):** Akses langsung ke Beranda tanpa layar login/PIN agar pencatatan harian berlangsung cepat dan praktis.
+## 2. Peran Pengguna (User Roles)
+1. **Pengguna Terdaftar (`USER`):**
+   - Dapat mendaftar akun baru langsung dari halaman Login (Register) dan masuk (Login) menggunakan Username & Password.
+   - Dapat melihat semua galeri momen, mencari/memfilter momen, mengakses Pintasan Hari Ini, dan menandai momen sebagai Favorit.
+   - Dapat mengunggah foto & video perjalanan baru.
+   - Hanya dapat **menghapus** foto/video yang merupakan miliknya sendiri (`IdUser` pemilik).
+2. **Administrator (`ADMIN`) — Opsional via Google Sheets:**
+   - Memiliki seluruh hak `USER`, ditambah hak moderasi untuk menghapus postingan siapa saja jika diperlukan (diatur langsung melalui kolom `Role` pada sheet `Users`).
 
 ## 3. Arsitektur & Lingkungan Kerja
-- **Platform & Hosting:** Google Apps Script (Web App) + Google Sheets sebagai database cloud gratis yang otomatis sinkron di HP dan Laptop.
-- **Struktur Kode (Monolith — 3 Berkas Inti):**
-  1. `code.gs` — Backend API controller (`doGet`, CRUD Transaksi/Tabungan/Cicilan/Kategori, agregasi Beranda, server-side search/filter/pagination, export CSV, dan proteksi transaksi via `LockService`).
-  2. `setup.gs` — Skrip inisialisasi database *Safe Migration* (idempoten & non-destruktif; tidak menghapus data lama saat dijalankan ulang, menambah kolom baru di kanan, dan hanya mengisi data awal jika sheet baru dibuat).
-  3. `index.html` — Antarmuka lengkap (HTML + CSS + JS) dengan sistem *client-side routing* 5 halaman terpisah, *in-memory caching* agar pindah menu instan (0 detik loading ulang), dan tombol **Refresh Data** untuk sinkronisasi manual.
-- **Target Perangkat (Responsif Penuh):**
-  - **HP (Mobile):** Tata letak ramah jempol dengan **Bottom Navigation Bar** 5 menu yang diam (*fixed*) di bagian bawah layar.
-  - **Laptop / PC:** Tata letak lebar dengan **Sidebar Navigasi** di sisi kiri dan grid metrik 2–3 kolom yang lapang agar mudah dioperasikan dengan mouse dan keyboard.
+- **Platform Host:** Google Apps Script (Web App — `HtmlService` dengan `IFRAME` sandbox mode & viewport responsive meta tag).
+- **Database:** Google Sheets (terikat/terhubung otomatis dengan Apps Script via `SpreadsheetApp.getActiveSpreadsheet()` atau fallback `PropertiesService`).
+- **Penyimpanan Media:** Google Drive (folder khusus otomatis bernama `OurLittleWorld Media` dengan sub-pengelolaan file foto & video).
+- **Saran Arsitektur Kode (Modular Apps Script — 5 Berkas):**
+  Karena aplikasi mencakup autentikasi (Login/Register), manajemen media Google Drive, kompresi foto di browser, Lightbox preview, dan tata letak responsif bergaya modern, disarankan menggunakan arsitektur **Modular** yang tetap ringkas dipasang di Google Apps Script:
+  1. `code.gs` — Controller backend (`doGet`, `include`, API Login/Register/Logout, API Upload/Delete Post, API Search/Filter/Pagination, API Pintasan Harian, API Toggle Favorit).
+  2. `setup.gs` — Inisialisasi database Google Sheets & folder Google Drive secara idempoten (*Safe Migration*).
+  3. `index.html` — Struktur halaman utama, Halaman Login/Register, Navbar + Mobile Drawer, Hero + Search, Pintasan Hari Ini, 3 Kartu Bento, Featured Showcase, Galeri, Modal Upload, dan Modal Lightbox.
+  4. `css.html` — Styling sistem desain **Purple Cosmos** (adaptasi layout referensi), micro-interactions, glassmorphism, dan tata letak responsif HP & Laptop.
+  5. `js.html` — Logika frontend, *in-memory caching* per tampilan/filter, kompresi foto otomatis sebelum upload, *lazy loading* galeri, dan manajemen sesi.
 
-## 4. Alur Kerja Aplikasi (User Flow — 5 Halaman Terpisah)
-Perpindahan antar menu menggunakan sistem **routing 5 halaman terpisah** (bukan 1 halaman panjang yang di-scroll):
-
-1. **Halaman 1 — Beranda (`/beranda`)**
-   - Menampilkan sapaan singkat + tombol Refresh Data & Export CSV cepat.
-   - **Kartu Saldo Utama** bergaya kartu elegan gradasi magenta–ungu menampilkan **Saldo Aktif**, **Total Pemasukan**, dan **Total Pengeluaran**.
-   - **Grafik Gelombang Pengeluaran Bulanan** (SVG interaktif 6 bulan terakhir + cincin progres rasio pengeluaran bulan ini, terinspirasi langsung dari referensi desain).
-   - **Ringkasan Progress Tabungan & Dana Darurat** (grid kartu kompak 2 kolom dengan bar/cincin persentase otomatis + tombol pintas ke halaman Tabungan).
-   - **Daftar Cicilan Jatuh Tempo Terdekat** (menampilkan cicilan aktif yang segera jatuh tempo beserta tombol cepat menuju halaman Cicilan).
-
-2. **Halaman 2 — Transaksi (`/transaksi`)**
-   - Filter bulan, filter jenis (`Semua` / `Pemasukan` / `Pengeluaran`), filter kategori, dan kolom pencarian instan — dieksekusi di **backend** dengan **pagination (Load More / halaman)** agar tetap ringan saat data ribuan baris.
-   - Tombol **+ Tambah Transaksi** (form modal dengan ID otomatis `TRX-YYYYMM-XXX`, jenis, kategori, nominal, tanggal, catatan) serta tombol **Export CSV** sesuai filter aktif.
-   - Daftar transaksi rapi (anti-teks terpotong) lengkap dengan tombol **Edit** dan **Hapus** (termasuk konfirmasi aman jika menghapus transaksi hasil setoran tabungan/bayar cicilan agar saldo & progres tetap sinkron).
-
-3. **Halaman 3 — Kalkulator (`/kalkulator`)**
-   - Kalkulator penuh bergaya dark-ungu dengan tombol operasi **`+`**, **`-`**, **`×`**, **`÷`**, **`%`**, **`C`**, **`⌫`**, **`=`**, dan format pemisah ribuan Rupiah real-time.
-   - **Integrasi Langsung Isi Nominal:** Di bawah layar hasil kalkulator tersedia tombol aksi cepat:
-     - **Isi ke Pemasukan** → berpindah ke halaman Transaksi dan otomatis membuka form Pemasukan dengan nominal terisi.
-     - **Isi ke Pengeluaran** → berpindah ke halaman Transaksi dan otomatis membuka form Pengeluaran dengan nominal terisi.
-     - **Isi ke Setor Tabungan** → berpindah ke halaman Tabungan & Dana Darurat dengan nominal siap setor.
-     - **Isi ke Total Cicilan** → berpindah ke halaman Cicilan dengan nominal siap pakai.
-
-4. **Halaman 4 — Tabungan & Dana Darurat (`/tabungan`)**
-   - Ringkasan total terkumpul vs total target keseluruhan dalam grid 2 kolom (Tabungan & Dana Darurat).
-   - Daftar target dengan **cincin/bar progres % otomatis**, nominal terkumpul, sisa target, dan badge kategori (`Tabungan` atau `Dana Darurat`).
-   - Tombol **+ Buat Target Baru**, **Setor Dana** (otomatis menambah `Terkumpul` & mencatat Pengeluaran sehingga memotong Saldo Utama), **Tarik Dana** (otomatis mengurangi `Terkumpul` & mencatat Pemasukan sehingga kembali ke Saldo Utama), **Edit**, dan **Hapus**.
-
-5. **Halaman 5 — Cicilan (`/cicilan`)**
-   - Ringkasan total sisa kewajiban cicilan, jumlah cicilan aktif, dan cicilan lunas.
-   - Form **+ Tambah Cicilan** dengan input: **Nama Cicilan**, **Total Harga**, **DP**, **Tenor (bulan)**, dan **Tanggal Jatuh Tempo Pertama** → menampilkan pratinjau otomatis **Cicilan/Bulan**.
-   - Setiap kartu cicilan menampilkan: Nama, Total, DP, Tenor (`terbayar/tenor`), Cicilan/bulan otomatis, Tanggal jatuh tempo berikutnya, bar progres `%`, badge status (**AKTIF** / **LUNAS**), tombol **Bayar**, serta aksi Edit/Hapus.
-   - **Alur Tombol Bayar:** Saat diklik, meminta konfirmasi nominal 1x angsuran → backend otomatis mencatat transaksi **Pengeluaran** (kategori `Cicilan`) yang memotong **Saldo Utama**, menambah progres bayar `+1 bulan`, memajukan tanggal jatuh tempo `+1 bulan`, menghitung ulang persentase `%`, dan otomatis mengubah status menjadi **LUNAS** (tombol Bayar dinonaktifkan) saat seluruh tenor terbayar.
+## 4. Alur Kerja Aplikasi (User Flow)
+1. **Gerbang Autentikasi (Login / Daftar):**
+   - Saat aplikasi dibuka, sistem memeriksa token sesi di `localStorage` dan memvalidasinya ke backend (`Sessions` sheet).
+   - Jika belum login, pengguna melihat **Halaman Login & Daftar** bernuansa Purple yang bersih (toggle antara tab *Masuk* dan *Daftar Akun Baru*).
+   - Setelah berhasil masuk/daftar, halaman langsung beralih ke Dashboard Utama **Our Little World**.
+2. **Beranda & Pintasan Otomatis Hari Ini:**
+   - Bagian atas menampilkan **Navbar** responsif + **Hero Header** ("Our Little World.") dengan bilah pencarian kapsul.
+   - Tepat di bawah Hero terdapat bar **Pintasan Hari Ini** yang secara otomatis menampilkan seluruh foto dan video yang diposting pada tanggal hari ini (termasuk tombol cepat pindah ke tanggal postingan terbaru lainnya). Klik item pintasan langsung membuka pratinjau layar penuh (Lightbox).
+   - Di bawahnya terdapat **3 Kartu Kategori** (*Foto Perjalanan*, *Video Momen*, *Favorit / Sorotan*) untuk memfilter galeri dalam 1 klik, serta **Kartu Sorotan Utama (Featured Showcase)** di bagian bawah.
+3. **Posting Foto / Video Baru:**
+   - Pengguna menekan tombol **"+ Posting Momen"** di navbar (atau tombol melayang ramah jempol di HP).
+   - Memilih file foto atau video dari galeri/kamera HP atau laptop.
+   - Foto otomatis dikompresi ringan di browser (maksimal lebar 1600px) agar unggahan cepat; video divalidasi maksimal **20 MB** agar aman di Google Apps Script.
+   - Pengguna mengisi **Judul Momen**, **Lokasi**, dan **Cerita Singkat**, lalu menekan **Publikasikan**.
+   - Backend menyimpan file ke Google Drive, mencatat baris ke sheet `Posts` dengan ID unik berurutan, dan item tersebut otomatis langsung muncul di **Pintasan Hari Ini** serta **Galeri**.
+4. **Melihat, Memfavoritkan & Menghapus Momen:**
+   - Klik kartu foto/video di Galeri atau Pintasan Hari Ini untuk membuka **Lightbox Layar Penuh** (foto tampil tajam, video diputar lancar via Drive Embed Player).
+   - Di dalam Lightbox atau kartu galeri, pengguna dapat menekan tombol **Favorit** (ikon hati) atau tombol **Hapus** (khusus milik sendiri / Admin) dengan konfirmasi aman. Saat dihapus, baris di Sheets dan file di Google Drive ikut dibersihkan.
 
 ## 5. Desain Basis Data (Google Sheets)
-Seluruh nama tab **tanpa karakter underscore (`_`)** dan dibaca di backend berdasarkan **urutan indeks kolom (`COL`)**, bukan nama string header.
+*Seluruh nama sheet bebas dari karakter underscore (`_`) dan pembacaan di backend wajib menggunakan konstanta indeks kolom (0-based).*
 
-### Tab 1: `Transaksi`
-| Indeks (`COL`) | Nama Header | Tipe Data | Contoh Isi |
-| :---: | :--- | :--- | :--- |
-| `0` | `ID` | String (Auto) | `TRX-202612-001` |
-| `1` | `Tanggal` | String (`YYYY-MM-DD`) | `2026-12-16` |
-| `2` | `Jenis` | String | `Pemasukan` / `Pengeluaran` |
-| `3` | `Kategori` | String | `Gaji`, `Makan & Minum`, `Cicilan`, `Tabungan`, `Dana Darurat` |
-| `4` | `Nominal` | Number (Rupiah) | `150000` |
-| `5` | `Catatan` | String | `Bayar cicilan motor bulan ke-1` |
-| `6` | `RefId` | String (Opsional) | `CIC-202612-001` / `TAB-202612-001` / `""` |
-| `7` | `DibuatPada` | String (ISO) | `2026-12-16T08:50:00Z` |
+### Sheet 1: `Users`
+| Indeks | Kolom | Nama Header | Tipe Data | Contoh Isi |
+| :---: | :---: | :--- | :--- | :--- |
+| 0 | A | `IdUser` | String (Unique) | `USR-202612-001` |
+| 1 | B | `Username` | String (Lowercase) | `rahman` |
+| 2 | C | `NamaLengkap` | String | `Rahman Pratama` |
+| 3 | D | `PasswordHash` | String (SHA-256) | `a8f5f167f44f4964...` |
+| 4 | E | `Salt` | String | `9c3b1e7a` |
+| 5 | F | `Role` | String | `USER` |
+| 6 | G | `DibuatPada` | String (ISO Date) | `2026-12-07T19:56:06.000Z` |
 
-### Tab 2: `Tabungan`
-| Indeks (`COL`) | Nama Header | Tipe Data | Contoh Isi |
-| :---: | :--- | :--- | :--- |
-| `0` | `ID` | String (Auto) | `TAB-202612-001` |
-| `1` | `Nama` | String | `Dana Darurat 6 Bulan` |
-| `2` | `Jenis` | String | `Tabungan` / `Dana Darurat` |
-| `3` | `Target` | Number (Rupiah) | `15000000` |
-| `4` | `Terkumpul` | Number (Rupiah) | `4500000` |
-| `5` | `Catatan` | String | `Target dana aman pribadi` |
-| `6` | `DibuatPada` | String (ISO) | `2026-12-16T08:50:00Z` |
+### Sheet 2: `Sessions`
+| Indeks | Kolom | Nama Header | Tipe Data | Contoh Isi |
+| :---: | :---: | :--- | :--- | :--- |
+| 0 | A | `Token` | String (UUID) | `550e8400-e29b-41d4...` |
+| 1 | B | `IdUser` | String | `USR-202612-001` |
+| 2 | C | `ExpiredAt` | String (ISO Date) | `2026-12-14T19:56:06.000Z` |
+| 3 | D | `DibuatPada` | String (ISO Date) | `2026-12-07T19:56:06.000Z` |
 
-### Tab 3: `Cicilan`
-| Indeks (`COL`) | Nama Header | Tipe Data | Contoh Isi |
-| :---: | :--- | :--- | :--- |
-| `0` | `ID` | String (Auto) | `CIC-202612-001` |
-| `1` | `Nama` | String | `Cicilan Motor` |
-| `2` | `TotalHarga` | Number (Rupiah) | `24000000` |
-| `3` | `DP` | Number (Rupiah) | `4000000` |
-| `4` | `Tenor` | Number (Bulan) | `20` |
-| `5` | `CicilanPerBulan` | Number (Otomatis) | `1000000` |
-| `6` | `TerbayarBulan` | Number (Integer) | `3` |
-| `7` | `TotalTerbayar` | Number (Rupiah) | `3000000` |
-| `8` | `JatuhTempo` | String (`YYYY-MM-DD`) | `2027-01-10` |
-| `9` | `Status` | String | `AKTIF` / `LUNAS` |
-| `10` | `DibuatPada` | String (ISO) | `2026-12-16T08:50:00Z` |
-
-### Tab 4: `Kategori`
-| Indeks (`COL`) | Nama Header | Tipe Data | Contoh Isi |
-| :---: | :--- | :--- | :--- |
-| `0` | `ID` | String (Auto) | `KAT-001` |
-| `1` | `Nama` | String | `Makan & Minum` |
-| `2` | `Jenis` | String | `Pemasukan` / `Pengeluaran` |
-| `3` | `Ikon` | String | `utensils` |
+### Sheet 3: `Posts`
+| Indeks | Kolom | Nama Header | Tipe Data | Contoh Isi |
+| :---: | :---: | :--- | :--- | :--- |
+| 0 | A | `IdPost` | String (Unique) | `MOM-20261207-001` |
+| 1 | B | `IdUser` | String | `USR-202612-001` |
+| 2 | C | `AuthorNama` | String | `Rahman Pratama` |
+| 3 | D | `TipeMedia` | String (`PHOTO`/`VIDEO`) | `PHOTO` |
+| 4 | E | `Judul` | String | `Senja di Pantai Kuta` |
+| 5 | F | `Lokasi` | String | `Bali, Indonesia` |
+| 6 | G | `Cerita` | String | `Perjalanan sore bersama melihat matahari terbenam.` |
+| 7 | H | `DriveFileId` | String | `1AbCdEfGhIjKlMnOpQrStUv` |
+| 8 | I | `MimeType` | String | `image/jpeg` |
+| 9 | J | `UkuranBytes` | Number | `485210` |
+| 10 | K | `TanggalPosting` | String (`YYYY-MM-DD`) | `2026-12-07` |
+| 11 | L | `DibuatPada` | String (ISO Date) | `2026-12-07T12:56:06.000Z` |
+| 12 | M | `FavoritOleh` | String (JSON Array) | `["USR-202612-001"]` |
 
 ## 6. Aturan Validasi & Logika Khusus
-1. **Penomoran ID Otomatis Anti-Tabrakan:**
-   - Format `TRX-YYYYMM-XXX`, `TAB-YYYYMM-XXX`, `CIC-YYYYMM-XXX`.
-   - Dihitung di backend dengan memindai nomor urut tertinggi (`MAX + 1`) pada periode bulan berjalan dan dilindungi `LockService.getScriptLock()`.
-2. **Rumus Akuntansi & Sinkronisasi Saldo:**
-   - `Saldo Utama = Total Pemasukan − Total Pengeluaran`.
-   - **Setor Tabungan / Dana Darurat:** Menambah `Tabungan.Terkumpul` + otomatis membuat baris `Transaksi` jenis `Pengeluaran` (kategori `Tabungan` atau `Dana Darurat`, dengan `RefId = ID Tabungan`) sehingga Saldo Utama berkurang dan uang tidak terhitung ganda.
-   - **Tarik Tabungan / Dana Darurat:** Validasi `nominal <= Terkumpul`; mengurangi `Tabungan.Terkumpul` + otomatis membuat baris `Transaksi` jenis `Pemasukan` (kategori `Tarik Tabungan`, dengan `RefId = ID Tabungan`) sehingga Saldo Utama bertambah kembali.
-   - **Rumus Cicilan:**
-     - `Pokok Pinjaman = TotalHarga - DP` (validasi: `TotalHarga > 0`, `DP >= 0`, `DP < TotalHarga`, `Tenor >= 1`).
-     - `CicilanPerBulan = Math.round(PokokPinjaman / Tenor)`.
-     - Pada pembayaran angsuran terakhir (`TerbayarBulan + 1 === Tenor`), nominal otomatis disesuaikan ke sisa pokok (`PokokPinjaman - TotalTerbayar`) agar total terbayar tepat 100% tanpa selisih pembulatan.
-     - `Progress % = Math.min(100, Math.round((TerbayarBulan / Tenor) * 100))`.
-     - Status otomatis berubah menjadi **`LUNAS`** jika `TerbayarBulan >= Tenor` atau `TotalTerbayar >= PokokPinjaman`.
-   - **Integritas Hapus/Edit Transaksi Berelasi (`RefId`):** Jika transaksi dengan `RefId` Tabungan atau Cicilan dihapus, backend otomatis mengembalikan angka `Terkumpul` (Tabungan) atau mengurangi `TerbayarBulan` & `TotalTerbayar` (Cicilan, status kembali `AKTIF` jika belum penuh) agar seluruh data tetap 100% konsisten.
-3. **Standar Kode & Keamanan:**
-   - **Zero Dummy Hardcode di Frontend:** Seluruh data berasal dari Google Sheets via `google.script.run`.
-   - **Anti Nested Template Literals:** Render DOM di `index.html` menggunakan penggabungan string standar dan fungsi `escapeHtml()` untuk keamanan XSS & bebas *SyntaxError*.
-   - **Sanitasi Input:** Validasi angka positif, tanggal valid, dan panjang teks di frontend maupun backend.
+1. **Penomoran Kode Unik Otomatis & Sekuensial (`LockService`):**
+   - `IdUser`: `USR-YYYYMM-XXX` (contoh: `USR-202612-001`), dihitung dari nilai urut `MAX + 1` pada bulan berjalan.
+   - `IdPost`: `MOM-YYYYMMDD-XXX` (contoh: `MOM-20261207-001`), dihitung dari nilai urut `MAX + 1` pada tanggal berjalan, dilindungi `LockService.getScriptLock()` agar aman saat beberapa user posting bersamaan.
+2. **Keamanan & Autentikasi:**
+   - Password tidak pernah disimpan polos; di-hash menggunakan `Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + password)`.
+   - Username harus huruf/angka/underscore tanpa spasi, minimal 3 karakter; Password minimal 6 karakter.
+   - Operasi **Hapus Postingan** memvalidasi token sesi di server dan memastikan `post.IdUser === currentUser.IdUser` (kecuali `Role === 'ADMIN'`).
+3. **Penanganan Media di Google Apps Script (Technical Reality Check):**
+   - **Foto:** Dikompresi otomatis di sisi browser (Canvas max width 1600px, JPEG quality 0.82) sebelum dikirim base64 ke `code.gs`. Ditampilkan menggunakan URL gambar Google Drive (`https://lh3.googleusercontent.com/d/<FILE_ID>=w1000` dengan fallback thumbnail Drive).
+   - **Video:** Dibatasi maksimal **20 MB** per unggahan (divalidasi di frontend sebelum baca base64 dan di backend sebelum simpan ke Drive) untuk menghindari batas payload `google.script.run` (~50MB) dan timeout eksekusi. Video diputar menggunakan iframe embed Drive (`https://drive.google.com/file/d/<FILE_ID>/preview`) di dalam Lightbox agar berjalan normal di HP & Laptop di dalam sandbox Apps Script.
+   - **Izin Drive:** File yang diunggah ke folder `OurLittleWorld Media` otomatis dicoba disetel akses lihat (`ANYONE_WITH_LINK` dalam blok `try/catch` agar tetap jalan jika kebijakan domain membatasi).
+4. **Search, Filter, Pagination & Pintasan Harian di Backend:**
+   - Fungsi `getPosts(params)` menjalankan pencarian teks (`Judul`, `Lokasi`, `Cerita`, `AuthorNama`), filter tipe (`ALL`, `PHOTO`, `VIDEO`, `FAVORITE`), filter tanggal (`YYYY-MM-DD`), serta pemotongan halaman (`limit` & `offset`) murni di backend.
+   - Pintasan Harian (`dailyShortcuts`) otomatis dikumpulkan oleh backend untuk tanggal hari ini (`Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd')`) beserta daftar tanggal aktif terbaru.
+5. **Safe Migration (`setup.gs`) & Client-Side Caching:**
+   - Menjalankan `setupDatabase()` berkali-kali tidak akan menghapus sheet atau data pengguna yang sudah ada; kolom baru hanya ditambahkan di sebelah kanan jika belum ada.
+   - Data galeri yang sudah dimuat disimpan di cache memori browser agar perpindahan antar filter (*Semua*, *Foto*, *Video*, *Favorit*) instan, disertai tombol **Refresh Data**.
 
-## 7. Rencana Antarmuka (Desain Dark Ungu Sesuai Referensi)
-- **Palet Warna (Mengikuti Referensi Visual yang Diunggah):**
-  - Latar Utama: `#0E0E18` (Obsidian Deep Dark)
-  - Permukaan Kartu: `#191928` & `#222236` dengan border halus `rgba(167, 139, 250, 0.14)`
-  - Kartu Saldo Utama: Gradasi mewah Magenta–Ungu (`#D946EF` → `#7C3AED` → `#4C1D95`) dengan aksen pola garis melingkar halus
-  - Aksen Aktif & Cincin Progres: `#A855F7` → `#C084FC`
-  - Semantik Keuangan: Hijau lembut `#34D399` (Pemasukan / LUNAS), Merah koral `#FB7185` (Pengeluaran / Jatuh Tempo), Kuning lembut `#FBBF24` (Peringatan jatuh tempo dekat)
-- **Tipografi & Ikon:** Font bersih modern (`Plus Jakarta Sans`), hierarki angka saldo tegas dengan `tabular-nums`, ikon 100% **SVG Vektor inline** yang seragam, micro-interactions halus (`transition: 0.2s ease`, efek hover/active, focus ring).
-- **Navigasi & Layout:**
-  - **Mobile (< 768px):** Fixed Bottom Navigation Bar melayang gelap (`#161625`) diam di bawah dengan 5 menu (Beranda, Transaksi, Kalkulator, Tabungan, Cicilan) + sorotan ungu pada tab aktif.
-  - **Laptop / Desktop (≥ 768px):** Sidebar kiri tetap (*fixed*) dengan 5 menu yang sama + area konten utama responsif hingga `1120px` bergaya grid 2–3 kolom agar nyaman dilihat tanpa harus menumpuk vertikal.
+## 7. Rencana Antarmuka (UI/UX — Adaptasi Gambar Referensi Berpalet Purple)
+Mengadopsi struktur tata letak pada gambar referensi yang diberikan dengan transformasi palet warna **Purple Elegan** (Deep Plum `#0F0A1A`, Royal Violet `#4C1D95` – `#7C3AED`, Lavender Glow `#C4B5FD` – `#E9D5FF`, dengan ikon vektor SVG tajam dan micro-interactions halus):
+1. **Halaman Login & Daftar:** Kartu glassmorphic berpusat di atas latar gradien Purple kosmik, tab toggle **Masuk** & **Daftar Akun**, input dengan ikon SVG, validasi ramah pengguna.
+2. **Navbar Responsif & Overflow Menu:**
+   - Kiri: Logo SVG abstrak + teks **Our Little World**.
+   - Tengah (Desktop): Menu *Beranda*, *Pintasan Hari Ini*, *Galeri*.
+   - Kanan: Tombol ikon Cari, tombol utama pill putih/lavender **"+ Posting Momen"**, dan tombol menu Overflow/Profil (menampilkan nama user & tombol Keluar, serta menu navigasi ringkas di layar HP).
+3. **Hero Section & Capsule Search Bar:**
+   - Latar gradien ungu-senja dengan ornamen SVG geometris halus.
+   - Judul besar **"Our Little World."** + subjudul singkat.
+   - Bilah pencarian berbentuk kapsul berkilau (`Explore what we create` -> *"Cari kenangan, lokasi, atau cerita..."* + tombol gelap *"Jelajahi"*).
+4. **Bar Pintasan Otomatis Hari Ini (Daily Shortcuts):**
+   - Tampil tepat di bawah Hero: menampilkan chip tanggal hari ini + deretan kartu/thumbnail pintasan cepat untuk setiap foto dan video yang diposting hari ini (plus pil tanggal sebelumnya untuk lompat cepat ke hari lain).
+5. **Grid 3 Kartu Utama (Bento Cards — sejajar 3 kolom di laptop, grid kompak di HP):**
+   - **Foto Perjalanan** (aksen lavender lembut, total foto, klik untuk filter foto).
+   - **Video Momen** (aksen amber-violet hangat, total video, klik untuk filter video).
+   - **Favorit / Sorotan** (aksen ungu elektrik, total favorit, klik untuk filter favorit).
+6. **Kartu Featured Showcase (Bagian Bawah):**
+   - Mengadaptasi kartu *Selected Work* dari referensi: menampilkan 1 momen sorotan terbaru/terfavorit dengan tombol **"Lihat Momen ->"**.
+7. **Galeri Momen & Modal:**
+   - Kartu galeri responsif (1 kolom lebar di HP kecil / 2-3 kolom di tablet & laptop) dengan badge tipe media, lokasi, tanggal, penulis, tombol Favorit, dan tombol Hapus (hanya muncul untuk pemilik/Admin).
+   - Tombol **"Muat Lebih Banyak"** (*Load More* pagination).
+   - **Modal Upload Momen** (drag-drop / pilih file dari galeri atau kamera HP, pratinjau langsung, form Judul/Lokasi/Cerita).
+   - **Modal Lightbox Layar Penuh** (tampilan foto resolusi tinggi atau pemutar video iframe Drive, detail cerita, tombol Favorit & Hapus).
 
-## 8. Kriteria Pengujian (Checklist Verifikasi)
-- [ ] Menjalankan `setupDatabase()` di `setup.gs` membuat 4 tab (`Transaksi`, `Tabungan`, `Cicilan`, `Kategori`) tanpa karakter `_` dan aman jika dijalankan ulang 2x (data tidak hilang/duplikat).
-- [ ] Membuka Web App di HP menampilkan Bottom Nav diam di bawah; membuka di Laptop menampilkan Sidebar & layout grid lega.
-- [ ] Pindah antar 5 halaman (Beranda, Transaksi, Kalkulator, Tabungan, Cicilan) berpindah layar penuh secara instan (bukan 1 halaman scroll panjang) dan memanfaatkan *in-memory cache*.
-- [ ] Tambah, Edit, Hapus, Cari, Filter, dan Pagination transaksi berjalan dari backend + Export CSV berhasil diunduh.
-- [ ] Kalkulator (`+ - × ÷ %`) menghitung akurat dan tombol "Isi ke..." langsung mengisi nominal pada form tujuan.
-- [ ] Setor & Tarik Tabungan/Dana Darurat mengubah progres `%` otomatis sekaligus menyinkronkan Saldo Utama di Beranda.
-- [ ] Tambah Cicilan menghitung angsuran/bulan otomatis; klik **Bayar** otomatis mencatat Pengeluaran, mengurangi Saldo Utama, menambah progres `%`, memajukan jatuh tempo, dan berubah menjadi **LUNAS** saat tenor terpenuhi.
+## 8. Kriteria Pengujian (Checklist Uji Pengguna)
+- [ ] Menjalankan fungsi `setupDatabase` di editor Google Apps Script berhasil membuat sheet `Users`, `Sessions`, `Posts` tanpa error dan tanpa karakter `_`.
+- [ ] Membuka URL Web App di HP dan Laptop menampilkan **Halaman Login/Daftar** secara responsif (tidak ada teks terpotong atau meluber).
+- [ ] Fitur **Daftar Akun Baru** berhasil membuat user di sheet `Users` dengan password terenkripsi, lalu otomatis masuk ke aplikasi.
+- [ ] Fitur **Login & Logout** berfungsi normal; sesi tetap tersimpan saat halaman di-refresh.
+- [ ] Fitur **Posting Foto** mengompresi foto dan menyimpannya ke folder Google Drive + sheet `Posts` dengan ID `MOM-YYYYMMDD-XXX`.
+- [ ] Fitur **Posting Video** (<= 20 MB) berhasil diunggah ke Drive dan dapat diputar di dalam Lightbox baik di Laptop maupun HP.
+- [ ] Setiap foto/video yang diposting pada hari ini otomatis muncul di bar **Pintasan Hari Ini** tanpa perlu input tambahan.
+- [ ] Fitur **Pencarian** di kapsul Hero, filter **3 Kartu Bento** (*Foto Perjalanan*, *Video Momen*, *Favorit / Sorotan*), dan **Muat Lebih Banyak** bekerja akurat dari backend.
+- [ ] Fitur **Hapus Momen** hanya bisa menghapus postingan milik sendiri (atau Admin) dan menghapus file terkait di Google Drive serta baris di Sheets.
 
 ---
 
 # ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 
-## Status Arsitektur & Lingkungan Aktif
-- **Status:** Implementasi v1.2.2 Siap Deploy ke Vercel (Static PWA Langsung ke Google Sheets, Tanpa `/api` & Tanpa API Key).
-- **Platform:** Frontend Static PWA di **Vercel** (`index.html`, `manifest.json`, `icon.svg`, `vercel.json`) ↔ Backend **Google Apps Script** (`code.gs`, `setup.gs`) ↔ Database **Google Sheets**.
-- **Koneksi Data:** Dual-Mode di `index.html` (`google.script.run` saat di GAS, atau `fetch(GAS_WEBAPP_URL)` langsung dengan `Content-Type: text/plain;charset=utf-8` saat di Vercel — tanpa folder `/api`, tanpa API Key, tanpa Environment Variable Vercel).
-- **Routing:** Client-Side 5 Halaman Terpisah (`beranda`, `transaksi`, `kalkulator`, `tabungan`, `cicilan`) + In-Memory Cache + Server-Side Search/Filter/Pagination.
-- **Viewport:** Responsif Penuh (Mobile Fixed Bottom Nav + Desktop Left Sidebar).
-
-## Skema Kolom Database Terkini (0-Based Index Mapping)
-- **Sheet `Transaksi`:** `ID:0, TANGGAL:1, JENIS:2, KATEGORI:3, NOMINAL:4, CATATAN:5, REF_ID:6, DIBUAT_PADA:7`
-- **Sheet `Tabungan`:** `ID:0, NAMA:1, JENIS:2, TARGET:3, TERKUMPUL:4, CATATAN:5, DIBUAT_PADA:6`
-- **Sheet `Cicilan`:** `ID:0, NAMA:1, TOTAL_HARGA:2, DP:3, TENOR:4, CICILAN_PER_BULAN:5, TERBAYAR_BULAN:6, TOTAL_TERBAYAR:7, JATUH_TEMPO:8, STATUS:9, DIBUAT_PADA:10`
-- **Sheet `Kategori`:** `ID:0, NAMA:1, JENIS:2, IKON:3`
-
-## Logika Bisnis & Formula Hitung Aktif
-- **Saldo Utama:** `SUM(Transaksi.Pemasukan) - SUM(Transaksi.Pengeluaran)`
-- **Setor Tabungan/Dana Darurat:** `Tabungan.Terkumpul += Nominal` + Auto-insert `Transaksi` (`Pengeluaran`, `RefId = TAB-...`)
-- **Tarik Tabungan/Dana Darurat:** `Tabungan.Terkumpul -= Nominal` + Auto-insert `Transaksi` (`Pemasukan`, `RefId = TAB-...`)
-- **Progress Tabungan:** `Math.min(100, Math.round((Terkumpul / Target) * 100))`
-- **Cicilan Per Bulan:** `Math.round((TotalHarga - DP) / Tenor)`
-- **Bayar Cicilan (Nominal Fleksibel):** Mendukung 3 pilihan (`1x Angsuran`, `Lunasi Sisa`, atau `Nominal Bebas` dengan validasi `0 < NominalBayar <= SisaBayar`), pilih tanggal bayar, serta opsi `majukanJatuhTempo` (+1 bulan). Auto-insert `Transaksi` (`Pengeluaran`, kategori `Cicilan`, `RefId = CIC-...`) + `TerbayarBulan += 1` + `TotalTerbayar += NominalBayar` + `Status = (TotalTerbayar >= PokokPinjaman ? 'LUNAS' : 'AKTIF')`.
-- **Progress Cicilan:** `PokokPinjaman > 0 ? Math.min(100, Math.round((TotalTerbayar / PokokPinjaman) * 100)) : 100` (berbasis Rupiah riil, anti-LUNAS prematur).
-
-## Log Pembaruan Resmi
-- **v1.2.2 (2026-12-16):** Penghapusan total folder `/api` (`api/gas.js`), koneksi langsung dari `index.html` ke URL Web App Google Apps Script (CORS-safe `text/plain`, tanpa API Key & tanpa Environment Variable Vercel), serta perbaikan bug `ReferenceError: isEdit` di `openMutasiTabunganModal` dan `openConfirmModal`.
-- **v1.2.1 (2026-12-16):** Penghapusan kewajiban `DOMPETKU_API_KEY` di `code.gs`.
-- **v1.2.0 (2026-12-16):** Persiapan deploy **Vercel** dengan arsitektur Hybrid PWA + Serverless Proxy (`api/gas.js`, `vercel.json`, `manifest.json`, `icon.svg`, `.gitignore`), endpoint JSON `doPost(e)` di `code.gs`, serta Dual-Mode `runServer()` di `index.html`.
-- **v1.1.0 (2026-12-16):** Penambahan pilihan nominal pembayaran cicilan (`1x Angsuran`, `Lunasi Sisa`, `Nominal Bebas`) beserta input tanggal bayar, opsi majukan jatuh tempo, pratinjau sisa & progres langsung, validasi anti-kelebihan bayar, serta pembaruan rumus Progress % & status `LUNAS` berbasis Rupiah (`TotalTerbayar / PokokPinjaman`).
-- **v1.0.0 (2026-12-16):** Implementasi penuh DompetKu (Monolith 3 file: `setup.gs`, `code.gs`, `index.html`) — 5 halaman terpisah (`Beranda`, `Transaksi`, `Kalkulator`, `Tabungan & Dana Darurat`, `Cicilan`), tema Dark Ungu responsif HP + Laptop, Safe Migration, Index-Based Mapping, LockService MAX+1 ID, server-side search/filter/pagination, export CSV, dan sinkronisasi penuh Saldo/Tabungan/Cicilan.
+- **Status Arsitektur & Lingkungan Aktif:**
+  - **Hybrid Vercel + Google Apps Script:**
+    - Frontend Statis Vercel (`vercel.json`, `public/index.html`, `public/styles.css`, `public/app.js`, `public/config.js`, `public/api-bridge.js`) — berkomunikasi via `fetch()` `POST text/plain` ke endpoint `doPost(e)` Google Apps Script (bebas error multi-akun Google di HP & bebas iframe sandbox).
+    - Versi Apps Script Native tetap aktif (`code.gs`, `setup.gs`, `index.html`, `css.html`, `js.html`).
+  - Database: Google Sheets (`Users`, `Sessions`, `Posts`, `Albums`) — diinisialisasi & dimigrasi otomatis secara idempoten via `setupDatabase()` (`setup.gs`).
+  - Media Storage: Google Drive folder `OurLittleWorld Media` (ID folder & Spreadsheet disimpan di `ScriptProperties` jika standalone).
+- **Skema Kolom Database Terkini:**
+  - `Users`: `[0: IdUser, 1: Username, 2: NamaLengkap, 3: PasswordHash, 4: Salt, 5: Role, 6: DibuatPada]`
+  - `Sessions`: `[0: Token, 1: IdUser, 2: ExpiredAt, 3: DibuatPada]`
+  - `Posts`: `[0: IdPost, 1: IdUser, 2: AuthorNama, 3: TipeMedia, 4: Judul, 5: Lokasi, 6: Cerita, 7: DriveFileId, 8: MimeType, 9: UkuranBytes, 10: TanggalPosting, 11: DibuatPada, 12: FavoritOleh, 13: IdAlbum]`
+  - `Albums`: `[0: IdAlbum, 1: IdUser, 2: AuthorNama, 3: NamaAlbum, 4: Deskripsi, 5: DibuatPada]`
+- **Logika Bisnis & Aturan Berlaku:**
+  - Registrasi akun baru terbuka langsung di halaman Login; login menggunakan token sesi 7 hari di sheet `Sessions`; hapus postingan diizinkan hanya untuk pemilik postingan (`IdUser`) atau `ADMIN`.
+  - Fitur Album Perjalanan: setiap user dapat membuat album (`ALB-YYYYMM-XXX`) via `createAlbum()`, mengunggah 1 atau banyak foto/video sekaligus ke album saat upload (antrean berurutan `createPost` dengan pratinjau grid & progres batch), atau mencentang banyak foto & video miliknya sekaligus lewat modal *Pilih dari Galeri* (`assignPostsToAlbumBatch()` & `getMyMomentsForAlbumPicker()` hingga 100 momen) maupun Lightbox (`assignPostToAlbum()`). Mengklik thumbnail/kartu album (atau chip nama album) membuka **Modal Galeri Album** (`#albumGalleryModal`) dengan grid momen, filter tipe, upload/pilih ke album, pagination, serta **Lightbox** berlapis di atasnya tanpa menggulir halaman ke bawah. Menghapus album (`deleteAlbum()`) oleh pembuat/ADMIN hanya melepas kaitan `IdAlbum` tanpa menghapus file foto/video.
+  - Pintasan otomatis harian (`dailyShortcuts`) dikompilasi real-time di backend dari `Posts` berdasarkan `TanggalPosting` hari berjalan, lengkap dengan pemilih tanggal aktif terbaru.
+  - Kompresi foto di client-side (Canvas max 1600px, JPEG 0.82); batas upload video maksimal 20 MB; fallback gambar otomatis via `getPhotoFallbackDataUrl()` (dengan guard `image/*`) jika CDN Drive dibatasi, dan placeholder ungu otomatis untuk thumbnail `VIDEO` yang belum selesai diproses Drive.
+  - Pemutaran video di Lightbox menggunakan `<video>` native HTML5 (`controls playsinline webkit-playsinline preload="auto"`) berbasis *chunked blob stream* (`getVideoStreamChunk` 1.5 MB/chunk, maks 2 MB + cache Blob URL di memori browser) agar aman dari batas RPC `google.script.run` dan lancar di browser HP & Laptop, dengan *fallback* ke `/preview` Drive, tombol **Muat Ulang**, dan **Buka di Drive / Tab Baru** serta scroll penuh Lightbox di HP.
+  - Penomoran ID sekuensial (`USR-YYYYMM-XXX`, `MOM-YYYYMMDD-XXX`, `ALB-YYYYMM-XXX`) dilindungi `LockService.getScriptLock()`; Search, Filter (termasuk `filterAlbumId`) & Pagination berjalan murni di backend dengan *in-memory caching* di browser.
+- **Log Pembaruan Resmi:**
+  - `2026-12-07`: Implementasi awal penuh 5 berkas Google Apps Script (`setup.gs`, `code.gs`, `index.html`, `css.html`, `js.html`) untuk aplikasi **Our Little World**.
+  - `2026-12-07 (Revisi 1)`: Pemutar video Lightbox HTML5 *chunked stream* (`getVideoStreamChunk`) + perbaikan guard thumbnail video (`getPhotoFallbackDataUrl()` & `handleMediaImgError()`).
+  - `2026-12-07 (Revisi 2)`: Optimasi pemutaran video di HP (chunk `1.5 MB`, atribut `webkit-playsinline` & `preload="auto"` tanpa paksa `autoplay`, tombol `Muat Ulang` & `Buka di Drive`, serta perbaikan tinggi/scroll Lightbox mobile).
+  - `2026-12-08 (Revisi 3)`: Penambahan fitur **Album Perjalanan** (sheet `Albums`, kolom `Posts.IdAlbum`, API `createAlbum`/`assignPostToAlbum`/`getMyMomentsForAlbumPicker`/`deleteAlbum`, UI kartu album, banner album aktif, pilihan album di modal Upload & Lightbox, serta modal *Pilih dari Galeri*).
+  - `2026-12-08 (Revisi 4)`: Dukungan tambah sekaligus banyak foto/video ke album via multi-upload antrean (`multiple` di `#uploadModal` + progres batch) dan multi-pilih checkbox (`assignPostsToAlbumBatch()` di `#pickMediaModal`).
+  - `2026-12-08 (Revisi 5)`: Dukungan deploy ke **Vercel** melalui arsitektur Hybrid (`doPost(e)` JSON API router di `code.gs` + berkas statis di `public/` dan `vercel.json`).
+  - `2026-12-08 (Revisi 6)`: Mengubah klik kartu/chip album menjadi **Modal Galeri Album** (`#albumGalleryModal`) tanpa scroll ke bawah, dengan helper kartu bersama `buildMomentCardHtml()` dan sinkronisasi penuh ke versi Vercel (`public/`).
+  - `2026-12-08 (Revisi 7)`: Penambahan animasi loading bergaya 12 titik melingkar + bilah progres tersegmentasi + `LOADING...` (`.olw-loader-wrap`, `buildLoadingStateHtml()`) bernuansa Purple di `#albumGalleryModal`, `#bootScreen`, `#sectionGaleri`, dan `#pickMediaModal` (Apps Script & Vercel).
+  - `2026-12-08 (Revisi 8)`: Perbaikan tombol & fungsi upload ke Google Drive (hapus `hidden` dengan overlay `.file-input-overlay`, deteksi ekstensi + Drag & Drop, fallback decode gambar & `onerror`, scroll/toast error jelas dengan detail `res.message`/`err.message`, serta sanitasi `base64Decode` di `code.gs`).
+  - `2026-12-09 (Revisi 9)`: Pemulihan fungsi `populateAlbumSelects()` pada `js.html` dan `public/app.js` agar `openUploadModal()`, `applyDashboardPayload()`, dan dropdown album di Lightbox berjalan normal tanpa `ReferenceError`.
+  - `2026-12-14 (Revisi 10)`: Perbaikan gambar tidak muncul di Home Page (`drive.google.com/thumbnail?sz=w1000` sebagai `photoUrl` primer, `referrerpolicy="no-referrer"` via `buildMediaImgTag()`, antrean fallback terdeduplikasi maks 3 paralel pada `handleMediaImgError()`, dan pemulihan izin `ANYONE_WITH_LINK` di `getPhotoFallbackDataUrl()`).
+  - `2026-12-14 (Revisi 11)`: Mengubah klik 3 kartu kategori (*Foto Perjalanan*, *Video Momen*, *Favorit / Sorotan*), Hero Search, dan menu *Galeri* menjadi **Modal Galeri** (`openCollectionModal()`), menghapus `#sectionGaleri` dari bagian bawah Home Page, mengganti *Pintasan Otomatis Hari Ini* menjadi **Sorotan**, dan menambahkan rotasi harian otomatis dari momen yang sudah ada (`buildDailySorotanItems_()` di `code.gs`) pada Apps Script & Vercel.
+  - `2026-12-15 (Revisi 12)`: Menjadikan aplikasi Vercel sebagai **Installable PWA** (`public/manifest.webmanifest`, `public/sw.js`, ikon PNG `public/icons/icon-192.png` & `public/icons/icon-512.png`, meta PWA & `viewport-fit=cover`), menambahkan **PWA Install Banner** responsif auto-fit layar HP (`#pwaInstallBanner`, dukungan `beforeinstallprompt` Android/Desktop & panduan iOS Safari, tombol `#pwaInstallMenuBtn` di menu overflow), serta menambahkan **Bottom Dock Mobile Menu** (`#mobileBottomDock`: Beranda, Sorotan, `+ Posting`, Album, Galeri) pada Apps Script & Vercel yang menggantikan `.mobile-fab` di breakpoint mobile (`<= 768px`).
+  - `2026-12-16 (Revisi 13)`: Mengubah navigasi utama (**Beranda**, **Sorotan**, **Album**, **Galeri**) dari lompat section menjadi **halaman individu** (`navigateToPage()`, `[data-page-view]`, `.hero-stage.is-subpage`, serta halaman `#pageGaleri` dengan `appState.galleryPage` + `appState.galleryPageCache` tanpa mengubah backend `code.gs`), sementara klik 3 kartu kategori Bento & kartu album tetap membuka `#albumGalleryModal`, disinkronkan penuh ke Apps Script dan Vercel (`public/`).

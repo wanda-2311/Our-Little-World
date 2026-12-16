@@ -185,7 +185,7 @@
 
       <!-- NAVBAR RESPONSIF + OVERFLOW MENU -->
       <nav class="top-nav" aria-label="Navigasi Utama">
-        <a href="#sectionBeranda" class="nav-brand" onclick="scrollToSection('sectionBeranda', event)">
+        <a href="#beranda" class="nav-brand" onclick="navigateToPage('beranda', event)">
           <span class="brand-mark-sm">
             <svg viewBox="0 0 36 24" fill="none" aria-hidden="true">
               <path d="M3 19C6 9 10 5 14 14C17 20 20 19 23 11C26 4 30 7 33 17" stroke="url(#brandGradNav)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -202,10 +202,10 @@
         </a>
 
         <div class="nav-links-desktop">
-          <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionBeranda')">Beranda</button>
-          <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionPintasan')">Sorotan</button>
-          <button type="button" class="nav-link-btn" onclick="scrollToSection('sectionAlbum')">Album</button>
-          <button type="button" class="nav-link-btn" onclick="openGalleryModal('ALL')">Galeri</button>
+          <button type="button" class="nav-link-btn active" data-nav-page="beranda" onclick="navigateToPage('beranda')">Beranda</button>
+          <button type="button" class="nav-link-btn" data-nav-page="sorotan" onclick="navigateToPage('sorotan')">Sorotan</button>
+          <button type="button" class="nav-link-btn" data-nav-page="album" onclick="navigateToPage('album')">Album</button>
+          <button type="button" class="nav-link-btn" data-nav-page="galeri" onclick="navigateToPage('galeri')">Galeri</button>
         </div>
 
         <div class="nav-actions">
@@ -243,15 +243,15 @@
                 </div>
               </div>
               <div class="overflow-divider"></div>
-              <button type="button" class="overflow-item mobile-only-item" onclick="scrollToSection('sectionPintasan'); closeOverflowMenu();">
+              <button type="button" class="overflow-item mobile-only-item" onclick="navigateToPage('sorotan'); closeOverflowMenu();">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 <span>Sorotan</span>
               </button>
-              <button type="button" class="overflow-item mobile-only-item" onclick="scrollToSection('sectionAlbum'); closeOverflowMenu();">
+              <button type="button" class="overflow-item mobile-only-item" onclick="navigateToPage('album'); closeOverflowMenu();">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                 <span>Album Perjalanan</span>
               </button>
-              <button type="button" class="overflow-item mobile-only-item" onclick="openGalleryModal('ALL'); closeOverflowMenu();">
+              <button type="button" class="overflow-item mobile-only-item" onclick="navigateToPage('galeri'); closeOverflowMenu();">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                 <span>Semua Galeri</span>
               </button>
@@ -312,7 +312,7 @@
     <main class="main-canvas">
 
       <!-- 3 KARTU KATEGORI (SEPERTI GAMBAR REFERENSI: 3 KARTU SEJAJAR) -->
-      <section class="bento-section" aria-label="Ringkasan Kategori Momen">
+      <section class="bento-section" data-page-view="beranda" aria-label="Ringkasan Kategori Momen">
         <div class="bento-grid">
           <!-- Kartu 1: Foto Perjalanan -->
           <button type="button" id="cardFilterPhoto" class="bento-card bento-lilac" onclick="setCategoryFilter('PHOTO')">
@@ -395,7 +395,7 @@
       </section>
 
       <!-- SOROTAN OTOMATIS HARIAN -->
-      <section id="sectionPintasan" class="shortcuts-section" aria-label="Sorotan Harian Otomatis">
+      <section id="sectionPintasan" class="shortcuts-section page-view-hidden" data-page-view="sorotan" aria-label="Sorotan Harian Otomatis">
         <div class="section-header-row">
           <div class="section-title-group">
             <span class="live-dot"></span>
@@ -414,7 +414,7 @@
       </section>
 
       <!-- KARTU SOROTAN UTAMA (ADAPTASI "SELECTED WORK" DARI GAMBAR REFERENSI) -->
-      <section id="featuredSection" class="showcase-section" aria-label="Sorotan Momen">
+      <section id="featuredSection" class="showcase-section" data-page-view="beranda" aria-label="Sorotan Momen">
         <div class="showcase-frame">
           <div class="showcase-info">
             <span class="showcase-eyebrow" id="featuredEyebrow">Sorotan Momen</span>
@@ -434,7 +434,7 @@
       </section>
 
       <!-- ALBUM PERJALANAN -->
-      <section id="sectionAlbum" class="albums-section" aria-label="Album Perjalanan">
+      <section id="sectionAlbum" class="albums-section page-view-hidden" data-page-view="album" aria-label="Album Perjalanan">
         <div class="section-header-row">
           <div>
             <h2 class="section-heading">Album Perjalanan</h2>
@@ -453,6 +453,58 @@
         </div>
       </section>
 
+      <!-- HALAMAN INDIVIDU: SEMUA GALERI -->
+      <section id="pageGaleri" class="gallery-page-section page-view-hidden" data-page-view="galeri" aria-label="Semua Galeri Momen">
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-heading">Galeri Momen</h2>
+            <p id="gpSubMeta" class="section-subheading">Jelajahi seluruh foto dan video perjalanan dalam satu halaman khusus.</p>
+          </div>
+          <button type="button" class="cta-pill-btn" onclick="openUploadModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Posting Momen</span>
+          </button>
+        </div>
+
+        <div class="ag-toolbar gp-toolbar">
+          <div class="ag-filter-chips" id="gpFilterChips">
+            <button type="button" class="filter-chip gp-filter-chip active" data-gp-filter="ALL" onclick="setGalleryPageFilter('ALL')">Semua</button>
+            <button type="button" class="filter-chip gp-filter-chip" data-gp-filter="PHOTO" onclick="setGalleryPageFilter('PHOTO')">Foto</button>
+            <button type="button" class="filter-chip gp-filter-chip" data-gp-filter="VIDEO" onclick="setGalleryPageFilter('VIDEO')">Video</button>
+            <button type="button" class="filter-chip gp-filter-chip" data-gp-filter="FAVORITE" onclick="setGalleryPageFilter('FAVORITE')">Favorit</button>
+          </div>
+        </div>
+
+        <div class="ag-search-row gp-search-row">
+          <input type="text" id="gpSearchInput" class="plain-input ag-search-input" placeholder="Cari judul, lokasi, atau cerita..." onkeydown="if(event.key==='Enter'){event.preventDefault(); applyGalleryPageSearch();}">
+          <input type="date" id="gpDateInput" class="date-input-ctrl" title="Filter tanggal" onchange="applyGalleryPageSearch()">
+          <button type="button" class="btn-primary-purple btn-sm-pill" onclick="applyGalleryPageSearch()">Cari</button>
+          <button type="button" id="gpResetFilterBtn" class="btn-ghost-sm hidden" onclick="resetGalleryPageSearch()">Reset</button>
+        </div>
+
+        <p id="gpResultMeta" class="section-subheading" style="margin-bottom:14px;">Memuat momen...</p>
+        <div id="gpGalleryGrid" class="gallery-grid"></div>
+
+        <div id="gpEmptyState" class="empty-state hidden">
+          <div class="empty-icon-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <h3>Belum ada momen ditemukan</h3>
+          <p>Coba ubah filter atau mulai unggah foto dan video perjalanan baru.</p>
+          <button type="button" class="cta-pill-btn" onclick="openUploadModal()">+ Posting Momen</button>
+        </div>
+
+        <div id="gpLoadMoreWrap" class="load-more-wrap hidden">
+          <button type="button" id="gpLoadMoreBtn" class="btn-outline-purple" onclick="loadMoreGalleryPagePosts()">Muat Lebih Banyak</button>
+        </div>
+      </section>
+
     </main>
 
     <!-- TOMBOL MELAYANG KHUSUS MOBILE (RAMAH JEMPOL) -->
@@ -464,7 +516,7 @@
 
     <!-- BOTTOM DOCK MOBILE MENU -->
     <nav id="mobileBottomDock" class="mobile-bottom-dock" aria-label="Navigasi Cepat Mobile">
-      <button type="button" class="dock-item active" data-dock-tab="beranda" onclick="scrollToSection('sectionBeranda')">
+      <button type="button" class="dock-item active" data-dock-tab="beranda" onclick="navigateToPage('beranda')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M3 10.5L12 3l9 7.5"/>
           <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
@@ -472,7 +524,7 @@
         <span>Beranda</span>
       </button>
 
-      <button type="button" class="dock-item" data-dock-tab="sorotan" onclick="scrollToSection('sectionPintasan')">
+      <button type="button" class="dock-item" data-dock-tab="sorotan" onclick="navigateToPage('sorotan')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
         </svg>
@@ -488,14 +540,14 @@
         <span>Posting</span>
       </button>
 
-      <button type="button" class="dock-item" data-dock-tab="album" onclick="scrollToSection('sectionAlbum')">
+      <button type="button" class="dock-item" data-dock-tab="album" onclick="navigateToPage('album')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
         <span>Album</span>
       </button>
 
-      <button type="button" class="dock-item" data-dock-tab="galeri" onclick="openGalleryModal('ALL')">
+      <button type="button" class="dock-item" data-dock-tab="galeri" onclick="navigateToPage('galeri')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <rect x="3" y="3" width="18" height="18" rx="2.5"/>
           <circle cx="8.5" cy="8.5" r="1.5"/>

@@ -2,3689 +2,885 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0C0C15">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="DompetKu">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="apple-touch-icon" href="/icon.svg">
-  <title>DompetKu — Catatan Keuangan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7C3AED">
+  <title>Our Little World — Travel Moments</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-base: #0C0C15;
-      --bg-surface: #161625;
-      --bg-card: #1C1C2E;
-      --bg-card-hover: #23233A;
-      --bg-input: #121220;
-      --border-subtle: rgba(167, 139, 250, 0.14);
-      --border-strong: rgba(168, 85, 247, 0.35);
-      --text-primary: #F8FAFC;
-      --text-secondary: #A1A1BC;
-      --text-muted: #71718E;
-      --purple-400: #C084FC;
-      --purple-500: #A855F7;
-      --purple-600: #7C3AED;
-      --magenta-500: #E040FB;
-      --grad-hero: linear-gradient(135deg, #E040FB 0%, #8B5CF6 52%, #4C1D95 100%);
-      --grad-btn: linear-gradient(135deg, #D946EF 0%, #7C3AED 100%);
-      --grad-soft: linear-gradient(135deg, rgba(217, 70, 239, 0.16) 0%, rgba(124, 58, 237, 0.14) 100%);
-      --green: #34D399;
-      --green-bg: rgba(52, 211, 153, 0.14);
-      --red: #FB7185;
-      --red-bg: rgba(251, 113, 133, 0.14);
-      --amber: #FBBF24;
-      --amber-bg: rgba(251, 191, 36, 0.14);
-      --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
-      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.34);
-      --shadow-glow: 0 10px 28px rgba(139, 92, 246, 0.32);
-      --sidebar-w: 252px;
-      --bottom-nav-h: 74px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-
-    body {
-      background-image:
-        radial-gradient(circle at 88% 6%, rgba(168, 85, 247, 0.16) 0%, rgba(12, 12, 21, 0) 38%),
-        radial-gradient(circle at 12% 92%, rgba(224, 64, 251, 0.10) 0%, rgba(12, 12, 21, 0) 36%);
-      background-attachment: fixed;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: all 0.2s ease;
-    }
-
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--purple-400);
-      outline-offset: 2px;
-    }
-
-    .tabular {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ==================== APP SHELL (MOBILE + DESKTOP) ==================== */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      display: none;
-    }
-
-    .main-area {
-      flex: 1;
-      width: 100%;
-      min-width: 0;
-      padding-bottom: calc(var(--bottom-nav-h) + 28px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      background: rgba(12, 12, 21, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(167, 139, 250, 0.08);
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 13px;
-      background: var(--grad-btn);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-glow);
-      flex-shrink: 0;
-    }
-
-    .topbar-title-wrap {
-      min-width: 0;
-    }
-
-    .topbar-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .topbar-title {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-primary);
-    }
-
-    .icon-btn:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .icon-btn.accent {
-      background: var(--grad-btn);
-      border-color: transparent;
-      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35);
-    }
-
-    .icon-btn.accent:hover {
-      filter: brightness(1.08);
-    }
-
-    .icon-btn.spinning svg {
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .page-container {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 16px 16px 24px;
-    }
-
-    /* ==================== 5 ROUTED PAGES ==================== */
-    .route-page {
-      display: none;
-      animation: pageFade 0.22s ease;
-    }
-
-    .route-page.active {
-      display: block;
-    }
-
-    @keyframes pageFade {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ==================== BOTTOM NAV (MOBILE FIXED) ==================== */
-    .bottom-nav-wrap {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-      background: linear-gradient(180deg, rgba(12, 12, 21, 0) 0%, rgba(12, 12, 21, 0.94) 38%);
-      pointer-events: none;
-    }
-
-    .bottom-nav {
-      pointer-events: auto;
-      max-width: 520px;
-      margin: 0 auto;
-      background: rgba(23, 23, 39, 0.96);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(167, 139, 250, 0.18);
-      border-radius: 22px;
-      padding: 6px 6px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 2px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
-    }
-
-    .bnav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 7px 4px;
-      border-radius: 16px;
-      color: var(--text-muted);
-      font-size: 10.5px;
-      font-weight: 600;
-      position: relative;
-    }
-
-    .bnav-item svg {
-      width: 21px;
-      height: 21px;
-      transition: transform 0.2s ease;
-    }
-
-    .bnav-item:hover {
-      color: var(--text-primary);
-    }
-
-    .bnav-item.active {
-      color: #FFFFFF;
-      background: var(--grad-btn);
-      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.36);
-    }
-
-    .bnav-item.active svg {
-      transform: translateY(-1px);
-    }
-
-    /* ==================== DESKTOP SIDEBAR & RESPONSIVE GRID ==================== */
-    @media (min-width: 860px) {
-      .sidebar {
-        display: flex;
-        flex-direction: column;
-        width: var(--sidebar-w);
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        background: rgba(18, 18, 32, 0.96);
-        border-right: 1px solid var(--border-subtle);
-        padding: 22px 16px;
-        z-index: 45;
-      }
-
-      .sidebar-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 4px 8px 22px;
-        border-bottom: 1px solid rgba(167, 139, 250, 0.10);
-        margin-bottom: 18px;
-      }
-
-      .sidebar-brand-name {
-        font-size: 19px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-      }
-
-      .sidebar-brand-tag {
-        font-size: 11px;
-        color: var(--purple-400);
-        font-weight: 600;
-      }
-
-      .sidebar-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        flex: 1;
-      }
-
-      .snav-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border-radius: 15px;
-        color: var(--text-secondary);
-        font-size: 14px;
-        font-weight: 600;
-        text-align: left;
-      }
-
-      .snav-item svg {
-        width: 20px;
-        height: 20px;
-        flex-shrink: 0;
-      }
-
-      .snav-item:hover {
-        background: rgba(168, 85, 247, 0.10);
-        color: var(--text-primary);
-      }
-
-      .snav-item.active {
-        background: var(--grad-btn);
-        color: #FFFFFF;
-        box-shadow: var(--shadow-glow);
-      }
-
-      .sidebar-footer {
-        padding-top: 16px;
-        border-top: 1px solid rgba(167, 139, 250, 0.10);
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .main-area {
-        margin-left: var(--sidebar-w);
-        padding-bottom: 36px;
-      }
-
-      .topbar {
-        padding: 16px 28px;
-      }
-
-      .topbar .brand-mark {
-        display: none;
-      }
-
-      .page-container {
-        padding: 24px 28px 36px;
-      }
-
-      .bottom-nav-wrap {
-        display: none;
-      }
-    }
-
-    /* ==================== CARDS, GRIDS & BUTTONS ==================== */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-    }
-
-    .link-btn {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--purple-400);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 8px;
-      border-radius: 9px;
-    }
-
-    .link-btn:hover {
-      background: rgba(168, 85, 247, 0.14);
-      color: #FFFFFF;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .btn-primary {
-      background: var(--grad-btn);
-      color: #FFFFFF;
-      box-shadow: 0 8px 20px rgba(168, 85, 247, 0.34);
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-secondary {
-      background: rgba(167, 139, 250, 0.12);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(167, 139, 250, 0.22);
-      border-color: var(--border-strong);
-    }
-
-    .btn-success {
-      background: rgba(52, 211, 153, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      color: var(--green);
-    }
-
-    .btn-success:hover {
-      background: rgba(52, 211, 153, 0.26);
-    }
-
-    .btn-danger {
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.32);
-      color: var(--red);
-    }
-
-    .btn-danger:hover {
-      background: rgba(251, 113, 133, 0.25);
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12.5px;
-      border-radius: 11px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .beranda-top-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .beranda-bottom-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 920px) {
-      .beranda-top-grid {
-        grid-template-columns: 1.05fr 0.95fr;
-        align-items: stretch;
-      }
-      .beranda-bottom-grid {
-        grid-template-columns: 1fr 1fr;
-        align-items: start;
-      }
-    }
-
-    /* ==================== HERO BALANCE CARD (DARK PURPLE REFERENCE) ==================== */
-    .hero-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .hero-card {
-      position: relative;
-      overflow: hidden;
-      border-radius: 26px;
-      padding: 22px 20px;
-      background: var(--grad-hero);
-      box-shadow: 0 18px 40px rgba(124, 58, 237, 0.36);
-      color: #FFFFFF;
-    }
-
-    .hero-card-orb {
-      position: absolute;
-      right: -34px;
-      top: -28px;
-      width: 190px;
-      height: 190px;
-      opacity: 0.28;
-      pointer-events: none;
-    }
-
-    .hero-top-row {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .hero-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .hero-label {
-      position: relative;
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.84);
-      font-weight: 500;
-    }
-
-    .hero-saldo {
-      position: relative;
-      font-size: clamp(24px, 6vw, 33px);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      margin: 4px 0 16px;
-      word-break: break-word;
-    }
-
-    .hero-footer {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hero-meta {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.82);
-    }
-
-    .hero-cta {
-      background: rgba(15, 15, 28, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #FFFFFF;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hero-cta:hover {
-      background: rgba(15, 15, 28, 0.50);
-    }
-
-    /* Compact Metric Cards (Anti-Tumpuk Vertikal: Grid 2-3 Kolom) */
-    .metric-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 14px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .metric-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-
-    .metric-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .metric-label {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .metric-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .metric-icon.in { background: var(--green-bg); color: var(--green); }
-    .metric-icon.out { background: var(--red-bg); color: var(--red); }
-    .metric-icon.purple { background: rgba(168, 85, 247, 0.18); color: var(--purple-400); }
-    .metric-icon.amber { background: var(--amber-bg); color: var(--amber); }
-
-    .metric-val {
-      font-size: clamp(14px, 3.8vw, 18px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      word-break: break-word;
-    }
-
-    .metric-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    /* ==================== WAVE STATISTIC CARD (REFERENCE SCREEN 3) ==================== */
-    .wave-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .month-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-
-    .month-pills::-webkit-scrollbar { display: none; }
-
-    .month-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: transparent;
-      flex-shrink: 0;
-    }
-
-    .month-pill:hover {
-      color: var(--text-primary);
-      background: rgba(167, 139, 250, 0.12);
-    }
-
-    .month-pill.active {
-      background: #FFFFFF;
-      color: #131320;
-      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.16);
-    }
-
-    .wave-svg-wrap {
-      position: relative;
-      width: 100%;
-      height: 128px;
-      margin: 4px 0 12px;
-    }
-
-    .wave-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(167, 139, 250, 0.10);
-    }
-
-    .ring-wrap {
-      position: relative;
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-    }
-
-    .ring-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
-
-    /* ==================== MINI GOAL & PROGRESS CARDS ==================== */
-    .goal-mini-card {
-      background: rgba(18, 18, 32, 0.72);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .goal-mini-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-
-    .squircle-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: #F4EEFF;
-      color: #6D28D9;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .squircle-badge.darurat {
-      background: #FCE7F3;
-      color: #BE185D;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(167, 139, 250, 0.15);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--grad-btn);
-      transition: width 0.4s ease;
-    }
-
-    .progress-fill.done {
-      background: linear-gradient(90deg, #10B981, #34D399);
-    }
-
-    /* ==================== BADGES ==================== */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .badge-purple { background: rgba(168, 85, 247, 0.18); color: var(--purple-400); }
-    .badge-green { background: var(--green-bg); color: var(--green); }
-    .badge-red { background: var(--red-bg); color: var(--red); }
-    .badge-amber { background: var(--amber-bg); color: var(--amber); }
-
-    /* ==================== LIST ROWS (ANTI-TEKS KEPOTONG) ==================== */
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .trx-row {
-      background: rgba(18, 18, 32, 0.72);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 13px 14px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .trx-row:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-strong);
-    }
-
-    .trx-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .trx-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .trx-icon.in { background: var(--green-bg); color: var(--green); }
-    .trx-icon.out { background: rgba(168, 85, 247, 0.16); color: var(--purple-400); }
-
-    .trx-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .trx-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .trx-note {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      word-break: break-word;
-    }
-
-    .trx-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 10px;
-      margin-top: 6px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    .trx-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .trx-amount {
-      font-size: clamp(13.5px, 3.6vw, 15.5px);
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .trx-amount.in { color: var(--green); }
-    .trx-amount.out { color: var(--red); }
-
-    .row-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mini-icon-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: rgba(167, 139, 250, 0.10);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mini-icon-btn:hover {
-      background: rgba(167, 139, 250, 0.24);
-      color: #FFFFFF;
-    }
-
-    .mini-icon-btn.del:hover {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    /* ==================== FILTERS & INPUTS ==================== */
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .filter-bar .search-col {
-      grid-column: 1 / -1;
-    }
-
-    @media (min-width: 720px) {
-      .filter-bar {
-        grid-template-columns: 2fr 1fr 1fr 1fr;
-      }
-      .filter-bar .search-col {
-        grid-column: auto;
-      }
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .input, .select, .textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 13px;
-      padding: 11px 13px;
-      font-size: 13.5px;
-      color: var(--text-primary);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--purple-500);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
-      outline: none;
-    }
-
-    .input[readonly] {
-      opacity: 0.78;
-      color: var(--purple-400);
-      font-weight: 700;
-    }
-
-    .select option {
-      background: #171726;
-      color: #FFFFFF;
-    }
-
-    /* ==================== KALKULATOR PAGE ==================== */
-    .calc-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    @media (min-width: 820px) {
-      .calc-layout {
-        grid-template-columns: 1.1fr 0.9fr;
-        align-items: start;
-      }
-    }
-
-    .calc-screen {
-      background: linear-gradient(160deg, #1E1838 0%, #141425 100%);
-      border: 1px solid rgba(168, 85, 247, 0.26);
-      border-radius: 22px;
-      padding: 20px 18px;
-      text-align: right;
-      margin-bottom: 14px;
-      min-height: 118px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .calc-expr {
-      font-size: 14px;
-      color: var(--purple-400);
-      min-height: 22px;
-      word-break: break-all;
-    }
-
-    .calc-result {
-      font-size: clamp(28px, 8vw, 40px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      word-break: break-all;
-    }
-
-    .calc-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    .calc-key {
-      height: 58px;
-      border-radius: 17px;
-      background: #1B1B2E;
-      border: 1px solid rgba(167, 139, 250, 0.12);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .calc-key:hover {
-      background: #272742;
-      border-color: var(--border-strong);
-    }
-
-    .calc-key:active {
-      transform: scale(0.95);
-    }
-
-    .calc-key.fn {
-      background: rgba(168, 85, 247, 0.16);
-      color: var(--purple-400);
-      font-size: 17px;
-    }
-
-    .calc-key.op {
-      background: rgba(217, 70, 239, 0.18);
-      border-color: rgba(217, 70, 239, 0.28);
-      color: #F0ABFC;
-      font-size: 22px;
-    }
-
-    .calc-key.eq {
-      background: var(--grad-btn);
-      border-color: transparent;
-      color: #FFFFFF;
-      box-shadow: var(--shadow-glow);
-    }
-
-    .calc-transfer-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .transfer-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: 17px;
-      background: rgba(18, 18, 32, 0.8);
-      border: 1px solid var(--border-subtle);
-      text-align: left;
-    }
-
-    .transfer-btn:hover {
-      border-color: var(--purple-400);
-      background: var(--bg-card-hover);
-      transform: translateY(-1px);
-    }
-
-    /* ==================== TABUNGAN & CICILAN CARDS ==================== */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 720px) {
-      .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .entity-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: var(--shadow-card);
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .entity-card:hover {
-      border-color: var(--border-strong);
-    }
-
-    .entity-card.lunas {
-      border-color: rgba(52, 211, 153, 0.32);
-      background: linear-gradient(160deg, rgba(52, 211, 153, 0.06) 0%, var(--bg-card) 48%);
-    }
-
-    .entity-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .entity-stats {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      background: rgba(12, 12, 21, 0.5);
-      border-radius: 14px;
-      padding: 11px 12px;
-    }
-
-    .stat-k {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .stat-v {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-top: 2px;
-      word-break: break-word;
-    }
-
-    .entity-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .entity-actions .btn {
-      flex: 1;
-    }
-
-    /* ==================== MODAL & TOAST ==================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(5, 5, 12, 0.76);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-      animation: fadeIn 0.18s ease;
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-      }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 470px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #18182A;
-      border: 1px solid rgba(168, 85, 247, 0.28);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .seg-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg-input);
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .seg-btn {
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .seg-btn.active.in {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    .seg-btn.active.out {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .seg-btn.active.purple {
-      background: var(--grad-btn);
-      color: #FFFFFF;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .preset-btn {
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 9px 8px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      color: var(--text-secondary);
-    }
-
-    .preset-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .preset-btn.active {
-      background: var(--grad-soft);
-      border-color: var(--purple-400);
-      color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.24);
-    }
-
-    .preset-title {
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    .preset-sub {
-      font-size: 10.5px;
-      color: var(--purple-400);
-      font-weight: 600;
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(12, 12, 21, 0.52);
-      border: 1px solid var(--border-subtle);
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .check-row input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--purple-500);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .preview-box {
-      background: var(--grad-soft);
-      border: 1px solid rgba(168, 85, 247, 0.28);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .toast-wrap {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      left: 16px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      max-width: 380px;
-      width: 100%;
-      background: #212138;
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--purple-400);
-      color: #FFFFFF;
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      animation: pageFade 0.2s ease;
-    }
-
-    .toast.success { border-left-color: var(--green); }
-    .toast.error { border-left-color: var(--red); }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--text-secondary);
-      background: rgba(18, 18, 32, 0.5);
-      border: 1px dashed rgba(167, 139, 250, 0.2);
-      border-radius: 18px;
-    }
-
-    .empty-state p {
-      font-size: 13px;
-      margin-top: 6px;
-      color: var(--text-muted);
-    }
-
-    .skeleton {
-      background: linear-gradient(90deg, rgba(167, 139, 250, 0.08) 25%, rgba(167, 139, 250, 0.16) 50%, rgba(167, 139, 250, 0.08) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-      border-radius: 16px;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .page-head-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .page-head-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .section-gap {
-      margin-bottom: 16px;
-    }
-  </style>
+  <?!= include('css'); ?>
 </head>
 <body>
-  <div class="toast-wrap" id="toastWrap"></div>
 
-  <div class="app-shell">
-    <!-- ==================== SIDEBAR (LAPTOP / DESKTOP) ==================== -->
-    <aside class="sidebar" aria-label="Navigasi Utama Desktop">
-      <div class="sidebar-brand">
-        <div class="brand-mark">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
-            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
-            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
-          </svg>
-        </div>
-        <div>
-          <div class="sidebar-brand-name">DompetKu</div>
-          <div class="sidebar-brand-tag">Keuangan Pribadi</div>
-        </div>
+  <!-- LAYAR PEMUATAN AWAL -->
+  <div id="bootScreen" class="boot-screen">
+    <div class="olw-loader-wrap">
+      <div class="olw-dot-ring" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
-
-      <nav class="sidebar-nav" id="desktopNav"></nav>
-
-      <div class="sidebar-footer">
-        <button class="btn btn-primary" type="button" onclick="openTransaksiModal()">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Catat Transaksi
-        </button>
-        <button class="btn btn-secondary btn-sm" type="button" onclick="forceRefreshCurrent()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          Refresh Data Sheets
-        </button>
+      <div class="olw-seg-bar" aria-hidden="true">
+        <div class="olw-seg-cell"></div><div class="olw-seg-cell"></div><div class="olw-seg-cell"></div><div class="olw-seg-cell"></div>
+        <div class="olw-seg-cell"></div><div class="olw-seg-cell"></div><div class="olw-seg-cell"></div><div class="olw-seg-cell"></div>
+        <div class="olw-seg-cell"></div><div class="olw-seg-cell"></div><div class="olw-seg-cell"></div><div class="olw-seg-cell"></div>
+        <div class="olw-seg-cell"></div><div class="olw-seg-cell"></div>
       </div>
-    </aside>
-
-    <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="brand-mark">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
-              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
-              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
-            </svg>
-          </div>
-          <div class="topbar-title-wrap">
-            <div class="topbar-sub" id="topbarSub">DompetKu</div>
-            <h1 class="topbar-title" id="topbarTitle">Beranda</h1>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <button class="icon-btn" id="btnRefreshTop" type="button" title="Refresh data dari Google Sheets" onclick="forceRefreshCurrent()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          </button>
-          <button class="icon-btn accent" type="button" title="Tambah Transaksi Baru" onclick="openTransaksiModal()">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
-        </div>
-      </header>
-
-      <main class="page-container">
-        <!-- ==================== HALAMAN 1: BERANDA ==================== -->
-        <section class="route-page active" id="page-beranda" aria-label="Halaman Beranda">
-          <div id="berandaContent"></div>
-        </section>
-
-        <!-- ==================== HALAMAN 2: TRANSAKSI ==================== -->
-        <section class="route-page" id="page-transaksi" aria-label="Halaman Transaksi">
-          <div class="page-head-row">
-            <div>
-              <div class="card-title" style="font-size:17px;">Riwayat Transaksi</div>
-              <div style="font-size:12px;color:var(--text-secondary);">Pencarian, filter &amp; muat data langsung dari database</div>
-            </div>
-            <div class="page-head-actions">
-              <button class="btn btn-secondary btn-sm" type="button" id="btnExportCsv" onclick="handleExportCsv()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Export CSV
-              </button>
-              <button class="btn btn-primary btn-sm" type="button" onclick="openTransaksiModal()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                Tambah
-              </button>
-            </div>
-          </div>
-
-          <div class="grid-3 section-gap" id="trxSummaryStrip"></div>
-
-          <div class="card section-gap" style="padding:14px;">
-            <div class="filter-bar">
-              <div class="search-col">
-                <input class="input" type="search" id="filterSearch" placeholder="Cari kategori, catatan, atau ID..." oninput="onFilterSearchInput()">
-              </div>
-              <div>
-                <input class="input" type="month" id="filterBulan" onchange="applyTransaksiFilter()">
-              </div>
-              <div>
-                <select class="select" id="filterJenis" onchange="applyTransaksiFilter()">
-                  <option value="SEMUA">Semua Jenis</option>
-                  <option value="Pemasukan">Pemasukan</option>
-                  <option value="Pengeluaran">Pengeluaran</option>
-                </select>
-              </div>
-              <div>
-                <select class="select" id="filterKategori" onchange="applyTransaksiFilter()">
-                  <option value="SEMUA">Semua Kategori</option>
-                </select>
-              </div>
-            </div>
-            <div id="trxListWrap"></div>
-            <div id="trxLoadMoreWrap" style="margin-top:14px;text-align:center;"></div>
-          </div>
-        </section>
-
-        <!-- ==================== HALAMAN 3: KALKULATOR ==================== -->
-        <section class="route-page" id="page-kalkulator" aria-label="Halaman Kalkulator">
-          <div class="calc-layout">
-            <div class="card">
-              <div class="card-header" style="margin-bottom:12px;">
-                <div>
-                  <div class="card-title">Kalkulator Keuangan</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">Hitung cepat &amp; kirim langsung ke form nominal</div>
-                </div>
-                <span class="badge badge-purple">Keyboard OK</span>
-              </div>
-
-              <div class="calc-screen">
-                <div class="calc-expr tabular" id="calcExpr">0</div>
-                <div class="calc-result tabular" id="calcDisplay">0</div>
-              </div>
-
-              <div class="calc-grid">
-                <button class="calc-key fn" type="button" onclick="calcClear()">C</button>
-                <button class="calc-key fn" type="button" onclick="calcBackspace()" aria-label="Hapus satu digit">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-                </button>
-                <button class="calc-key fn" type="button" onclick="calcPercent()">%</button>
-                <button class="calc-key op" type="button" onclick="calcOp('/')">÷</button>
-
-                <button class="calc-key" type="button" onclick="calcDigit('7')">7</button>
-                <button class="calc-key" type="button" onclick="calcDigit('8')">8</button>
-                <button class="calc-key" type="button" onclick="calcDigit('9')">9</button>
-                <button class="calc-key op" type="button" onclick="calcOp('*')">×</button>
-
-                <button class="calc-key" type="button" onclick="calcDigit('4')">4</button>
-                <button class="calc-key" type="button" onclick="calcDigit('5')">5</button>
-                <button class="calc-key" type="button" onclick="calcDigit('6')">6</button>
-                <button class="calc-key op" type="button" onclick="calcOp('-')">−</button>
-
-                <button class="calc-key" type="button" onclick="calcDigit('1')">1</button>
-                <button class="calc-key" type="button" onclick="calcDigit('2')">2</button>
-                <button class="calc-key" type="button" onclick="calcDigit('3')">3</button>
-                <button class="calc-key op" type="button" onclick="calcOp('+')">+</button>
-
-                <button class="calc-key" type="button" onclick="calcDigit('00')">00</button>
-                <button class="calc-key" type="button" onclick="calcDigit('0')">0</button>
-                <button class="calc-key" type="button" onclick="calcDot()">.</button>
-                <button class="calc-key eq" type="button" onclick="calcEquals()">=</button>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Pakai Hasil Untuk Nominal</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">Hasil kalkulator otomatis dibulatkan ke Rupiah</div>
-                </div>
-              </div>
-              <div class="preview-box section-gap">
-                <span style="font-size:12.5px;color:var(--text-secondary);">Nominal Siap Kirim</span>
-                <strong class="tabular" id="calcRupiahPreview" style="font-size:17px;color:#FFFFFF;">Rp 0</strong>
-              </div>
-              <div class="calc-transfer-grid">
-                <button class="transfer-btn" type="button" onclick="useCalcResult('pemasukan')">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="metric-icon in">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                    </span>
-                    <div>
-                      <div style="font-weight:700;font-size:13.5px;">Isi ke Pemasukan</div>
-                      <div style="font-size:11.5px;color:var(--text-muted);">Buka form Transaksi Pemasukan</div>
-                    </div>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple-400)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-
-                <button class="transfer-btn" type="button" onclick="useCalcResult('pengeluaran')">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="metric-icon out">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-                    </span>
-                    <div>
-                      <div style="font-weight:700;font-size:13.5px;">Isi ke Pengeluaran</div>
-                      <div style="font-size:11.5px;color:var(--text-muted);">Buka form Transaksi Pengeluaran</div>
-                    </div>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple-400)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-
-                <button class="transfer-btn" type="button" onclick="useCalcResult('tabungan')">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="metric-icon purple">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z"/><circle cx="15" cy="9" r="1"/></svg>
-                    </span>
-                    <div>
-                      <div style="font-weight:700;font-size:13.5px;">Setor Tabungan / Dana Darurat</div>
-                      <div style="font-size:11.5px;color:var(--text-muted);">Buka form Setor di halaman Tabungan</div>
-                    </div>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple-400)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-
-                <button class="transfer-btn" type="button" onclick="useCalcResult('cicilan')">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="metric-icon amber">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    </span>
-                    <div>
-                      <div style="font-weight:700;font-size:13.5px;">Isi Total Harga Cicilan</div>
-                      <div style="font-size:11.5px;color:var(--text-muted);">Buka form Tambah Cicilan baru</div>
-                    </div>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple-400)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== HALAMAN 4: TABUNGAN & DANA DARURAT ==================== -->
-        <section class="route-page" id="page-tabungan" aria-label="Halaman Tabungan dan Dana Darurat">
-          <div class="page-head-row">
-            <div>
-              <div class="card-title" style="font-size:17px;">Tabungan &amp; Dana Darurat</div>
-              <div style="font-size:12px;color:var(--text-secondary);">Setor otomatis memotong Saldo Utama; Tarik mengembalikan ke Saldo</div>
-            </div>
-            <button class="btn btn-primary btn-sm" type="button" onclick="openTabunganModal()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              Buat Target
-            </button>
-          </div>
-          <div id="tabunganContent"></div>
-        </section>
-
-        <!-- ==================== HALAMAN 5: CICILAN ==================== -->
-        <section class="route-page" id="page-cicilan" aria-label="Halaman Cicilan">
-          <div class="page-head-row">
-            <div>
-              <div class="card-title" style="font-size:17px;">Daftar Cicilan</div>
-              <div style="font-size:12px;color:var(--text-secondary);">Klik Bayar otomatis mencatat Pengeluaran, memotong Saldo &amp; update progres</div>
-            </div>
-            <button class="btn btn-primary btn-sm" type="button" onclick="openCicilanModal()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              Tambah Cicilan
-            </button>
-          </div>
-          <div id="cicilanContent"></div>
-        </section>
-      </main>
+      <div class="olw-loader-title">LOADING...</div>
+      <p class="olw-loader-sub">Menyiapkan Our Little World...</p>
     </div>
   </div>
 
-  <!-- ==================== FIXED BOTTOM NAV (MOBILE) ==================== -->
-  <div class="bottom-nav-wrap">
-    <nav class="bottom-nav" id="mobileNav" aria-label="Navigasi Bawah Mobile"></nav>
+  <!-- HALAMAN 1: LOGIN & DAFTAR AKUN -->
+  <section id="authView" class="auth-view hidden" aria-label="Halaman Masuk">
+    <div class="auth-backdrop">
+      <div class="hero-orb hero-orb-left"></div>
+      <div class="hero-orb hero-orb-right"></div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 36 24" fill="none" aria-hidden="true">
+            <path d="M3 19C6 9 10 5 14 14C17 20 20 19 23 11C26 4 30 7 33 17" stroke="url(#brandGradAuth)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGradAuth" x1="3" y1="5" x2="33" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F5D0FE"/>
+                <stop offset="0.5" stop-color="#C084FC"/>
+                <stop offset="1" stop-color="#818CF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="auth-title">Our Little World</h1>
+          <p class="auth-subtitle">Simpan & bagikan momen perjalanan dalam ruang ungu yang hangat</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">Masuk</button>
+        <button type="button" id="tabRegisterBtn" class="auth-tab" onclick="switchAuthTab('register')">Daftar Akun</button>
+      </div>
+
+      <div id="authAlert" class="alert-box hidden" role="alert"></div>
+
+      <!-- FORM LOGIN -->
+      <form id="loginForm" class="auth-form" onsubmit="handleLoginSubmit(event)">
+        <div class="field-group">
+          <label for="loginUsername">Username</label>
+          <div class="input-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input type="text" id="loginUsername" placeholder="contoh: rahman" autocomplete="username" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" required>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-primary-full">
+          <span>Masuk ke Dunia Kita</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </form>
+
+      <!-- FORM REGISTER -->
+      <form id="registerForm" class="auth-form hidden" onsubmit="handleRegisterSubmit(event)">
+        <div class="field-group">
+          <label for="regNama">Nama Tampilan</label>
+          <div class="input-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <input type="text" id="regNama" placeholder="contoh: Nadya Putri" maxlength="60" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="regUsername">Username (tanpa spasi)</label>
+          <div class="input-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input type="text" id="regUsername" placeholder="contoh: nadya_travel" pattern="[a-zA-Z0-9_]{3,24}" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="regPassword">Password (minimal 6 karakter)</label>
+          <div class="input-with-icon">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" required>
+          </div>
+        </div>
+
+        <button type="submit" id="registerSubmitBtn" class="btn-primary-full">
+          <span>Buat Akun & Masuk</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: APLIKASI UTAMA -->
+  <div id="appView" class="app-shell hidden">
+
+    <!-- HERO & NAVBAR (ADAPTASI REFERENSI VISUAL DALAM PALET PURPLE) -->
+    <header id="sectionBeranda" class="hero-stage">
+      <!-- Ornamen Geometri Purple Halus (SVG) -->
+      <div class="hero-decor" aria-hidden="true">
+        <svg class="decor-ring" viewBox="0 0 160 160" fill="none">
+          <ellipse cx="80" cy="80" rx="56" ry="38" transform="rotate(-24 80 80)" stroke="url(#ringGrad1)" stroke-width="18" opacity="0.72"/>
+          <ellipse cx="80" cy="80" rx="56" ry="38" transform="rotate(-24 80 80)" stroke="#F5D0FE" stroke-width="1.5" opacity="0.8"/>
+          <defs>
+            <linearGradient id="ringGrad1" x1="20" y1="30" x2="140" y2="130" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#E9D5FF"/>
+              <stop offset="0.5" stop-color="#A855F7"/>
+              <stop offset="1" stop-color="#4C1D95"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <svg class="decor-prism" viewBox="0 0 150 150" fill="none">
+          <polygon points="75,14 132,46 132,104 75,136 18,104 18,46" fill="url(#prismGrad)" stroke="#E9D5FF" stroke-opacity="0.55" stroke-width="1.5"/>
+          <polyline points="18,46 75,78 132,46" stroke="#F3E8FF" stroke-opacity="0.55" stroke-width="1.2"/>
+          <line x1="75" y1="78" x2="75" y2="136" stroke="#F3E8FF" stroke-opacity="0.55" stroke-width="1.2"/>
+          <defs>
+            <linearGradient id="prismGrad" x1="18" y1="14" x2="132" y2="136" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#C084FC" stop-opacity="0.48"/>
+              <stop offset="0.55" stop-color="#7E22CE" stop-opacity="0.34"/>
+              <stop offset="1" stop-color="#FDE68A" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="decor-gem gem-1"></div>
+        <div class="decor-gem gem-2"></div>
+        <div class="decor-gem gem-3"></div>
+      </div>
+
+      <!-- NAVBAR RESPONSIF + OVERFLOW MENU -->
+      <nav class="top-nav" aria-label="Navigasi Utama">
+        <a href="#beranda" class="nav-brand" onclick="navigateToPage('beranda', event)">
+          <span class="brand-mark-sm">
+            <svg viewBox="0 0 36 24" fill="none" aria-hidden="true">
+              <path d="M3 19C6 9 10 5 14 14C17 20 20 19 23 11C26 4 30 7 33 17" stroke="url(#brandGradNav)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="brandGradNav" x1="3" y1="5" x2="33" y2="19" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#F5D0FE"/>
+                  <stop offset="0.5" stop-color="#C084FC"/>
+                  <stop offset="1" stop-color="#818CF8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-label">OUR LITTLE WORLD</span>
+        </a>
+
+        <div class="nav-links-desktop">
+          <button type="button" class="nav-link-btn active" data-nav-page="beranda" onclick="navigateToPage('beranda')">Beranda</button>
+          <button type="button" class="nav-link-btn" data-nav-page="sorotan" onclick="navigateToPage('sorotan')">Sorotan</button>
+          <button type="button" class="nav-link-btn" data-nav-page="album" onclick="navigateToPage('album')">Album</button>
+          <button type="button" class="nav-link-btn" data-nav-page="galeri" onclick="navigateToPage('galeri')">Galeri</button>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="icon-circle-btn" title="Cari momen" aria-label="Fokus ke pencarian" onclick="focusHeroSearch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </button>
+
+          <button type="button" class="cta-pill-btn" onclick="openUploadModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span class="cta-label-full">Posting Momen</span>
+            <span class="cta-label-short">Posting</span>
+          </button>
+
+          <!-- Tombol Overflow / Akun -->
+          <div class="overflow-wrap">
+            <button type="button" id="overflowMenuBtn" class="icon-circle-btn" title="Menu & Akun" aria-label="Buka menu lainnya" onclick="toggleOverflowMenu()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="7" x2="20" y2="7"/>
+                <line x1="4" y1="12" x2="20" y2="12"/>
+                <line x1="4" y1="17" x2="20" y2="17"/>
+              </svg>
+            </button>
+
+            <div id="overflowDropdown" class="overflow-dropdown hidden" role="menu">
+              <div class="overflow-user-info">
+                <div class="overflow-avatar" id="userAvatarBadge">U</div>
+                <div class="overflow-user-meta">
+                  <strong id="navUserName">Traveler</strong>
+                  <span id="navUserHandle">@user</span>
+                </div>
+              </div>
+              <div class="overflow-divider"></div>
+              <button type="button" class="overflow-item mobile-only-item" onclick="navigateToPage('sorotan'); closeOverflowMenu();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Sorotan</span>
+              </button>
+              <button type="button" class="overflow-item mobile-only-item" onclick="navigateToPage('album'); closeOverflowMenu();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span>Album Perjalanan</span>
+              </button>
+              <button type="button" class="overflow-item mobile-only-item" onclick="navigateToPage('galeri'); closeOverflowMenu();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span>Semua Galeri</span>
+              </button>
+              <button type="button" class="overflow-item" onclick="forceRefreshData(); closeOverflowMenu();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Segarkan Data</span>
+              </button>
+              <button type="button" id="pwaInstallMenuBtn" class="overflow-item hidden" onclick="promptPwaInstall(); closeOverflowMenu();">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+                <span>Pasang Aplikasi</span>
+              </button>
+              <button type="button" class="overflow-item danger" onclick="handleLogout()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Keluar Akun</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- HERO HEADLINE & CAPSULE SEARCH -->
+      <div class="hero-content">
+        <h1 class="hero-title">Our Little World.</h1>
+        <p class="hero-subtitle">Abadikan setiap langkah perjalanan, foto, dan video berharga dalam satu ruang bersama.</p>
+
+        <form class="capsule-halo" onsubmit="handleHeroSearch(event)">
+          <div class="capsule-bar">
+            <svg class="capsule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="heroSearchInput" placeholder="Cari momen, lokasi, atau cerita..." autocomplete="off">
+            <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" title="Bersihkan pencarian" onclick="clearSearch()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <button type="submit" class="capsule-submit-btn">Jelajahi</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SILUET BUKIT HALUS DI DASAR HERO -->
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path d="M0,78 C240,18 460,96 740,56 C1020,16 1240,84 1440,34 L1440,110 L0,110 Z" fill="#170E29" opacity="0.55"/>
+          <path d="M0,92 C320,42 620,104 940,68 C1180,42 1320,88 1440,62 L1440,110 L0,110 Z" fill="#0D0817"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-canvas">
+
+      <!-- 3 KARTU KATEGORI (SEPERTI GAMBAR REFERENSI: 3 KARTU SEJAJAR) -->
+      <section class="bento-section" data-page-view="beranda" aria-label="Ringkasan Kategori Momen">
+        <div class="bento-grid">
+          <!-- Kartu 1: Foto Perjalanan -->
+          <button type="button" id="cardFilterPhoto" class="bento-card bento-lilac" onclick="setCategoryFilter('PHOTO')">
+            <div class="bento-visual">
+              <div class="bento-stat-pill" id="statPhotoCount">0 Foto</div>
+              <svg class="bento-art" viewBox="0 0 120 84" fill="none" aria-hidden="true">
+                <ellipse cx="60" cy="44" rx="34" ry="22" transform="rotate(-18 60 44)" stroke="url(#bentoG1)" stroke-width="10"/>
+                <circle cx="88" cy="24" r="6" fill="#F5D0FE" opacity="0.75"/>
+                <defs>
+                  <linearGradient id="bentoG1" x1="24" y1="22" x2="96" y2="66" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FFFFFF"/>
+                    <stop offset="0.5" stop-color="#C084FC"/>
+                    <stop offset="1" stop-color="#6D28D9"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="bento-footer">
+              <span class="bento-title">Foto Perjalanan</span>
+              <span class="bento-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <!-- Kartu 2: Video Momen -->
+          <button type="button" id="cardFilterVideo" class="bento-card bento-amethyst" onclick="setCategoryFilter('VIDEO')">
+            <div class="bento-visual">
+              <div class="bento-stat-pill" id="statVideoCount">0 Video</div>
+              <svg class="bento-art" viewBox="0 0 120 84" fill="none" aria-hidden="true">
+                <path d="M28 54C36 22 68 18 82 40C92 56 64 70 46 58" stroke="url(#bentoG2)" stroke-width="8" stroke-linecap="round"/>
+                <polygon points="56,34 72,43 56,52" fill="#F5D0FE"/>
+                <defs>
+                  <linearGradient id="bentoG2" x1="28" y1="20" x2="92" y2="68" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FDE68A"/>
+                    <stop offset="0.55" stop-color="#C084FC"/>
+                    <stop offset="1" stop-color="#5B21B6"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="bento-footer">
+              <span class="bento-title">Video Momen</span>
+              <span class="bento-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <!-- Kartu 3: Favorit / Sorotan -->
+          <button type="button" id="cardFilterFav" class="bento-card bento-violet" onclick="setCategoryFilter('FAVORITE')">
+            <div class="bento-visual">
+              <div class="bento-stat-pill" id="statFavCount">0 Favorit</div>
+              <svg class="bento-art" viewBox="0 0 120 84" fill="none" aria-hidden="true">
+                <polygon points="60,14 96,32 96,60 60,78 24,60 24,32" fill="url(#bentoG3)" stroke="#E9D5FF" stroke-opacity="0.7" stroke-width="1.5"/>
+                <path d="M60 54s-12-7.5-12-15.5a6.5 6.5 0 0 1 12-3.4 6.5 6.5 0 0 1 12 3.4C72 46.5 60 54 60 54z" fill="#FDF4FF"/>
+                <defs>
+                  <linearGradient id="bentoG3" x1="24" y1="14" x2="96" y2="78" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#E9D5FF" stop-opacity="0.55"/>
+                    <stop offset="0.5" stop-color="#7C3AED" stop-opacity="0.75"/>
+                    <stop offset="1" stop-color="#3B0764" stop-opacity="0.9"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="bento-footer">
+              <span class="bento-title">Favorit / Sorotan</span>
+              <span class="bento-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SOROTAN OTOMATIS HARIAN -->
+      <section id="sectionPintasan" class="shortcuts-section page-view-hidden" data-page-view="sorotan" aria-label="Sorotan Harian Otomatis">
+        <div class="section-header-row">
+          <div class="section-title-group">
+            <span class="live-dot"></span>
+            <div>
+              <h2 class="section-heading">Sorotan</h2>
+              <p id="shortcutSubLabel" class="section-subheading">Pilihan foto &amp; video yang diperbarui otomatis setiap hari.</p>
+            </div>
+          </div>
+
+          <div class="date-pills-scroll" id="shortcutDatePills"></div>
+        </div>
+
+        <div id="dailyShortcutsRow" class="shortcuts-strip">
+          <!-- Diisi dinamis oleh backend -->
+        </div>
+      </section>
+
+      <!-- KARTU SOROTAN UTAMA (ADAPTASI "SELECTED WORK" DARI GAMBAR REFERENSI) -->
+      <section id="featuredSection" class="showcase-section" data-page-view="beranda" aria-label="Sorotan Momen">
+        <div class="showcase-frame">
+          <div class="showcase-info">
+            <span class="showcase-eyebrow" id="featuredEyebrow">Sorotan Momen</span>
+            <h2 class="showcase-title" id="featuredTitle">Belum Ada Sorotan</h2>
+            <p class="showcase-desc" id="featuredDesc">Posting foto atau video perjalanan pertama Anda untuk tampil di etalase sorotan ini.</p>
+            <button type="button" id="featuredActionBtn" class="showcase-btn" onclick="openFeaturedOrUpload()">
+              <span id="featuredBtnLabel">Posting Momen Pertama</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="showcase-media-wrap" id="featuredMediaWrap">
+            <div class="showcase-ambient-glow"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALBUM PERJALANAN -->
+      <section id="sectionAlbum" class="albums-section page-view-hidden" data-page-view="album" aria-label="Album Perjalanan">
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-heading">Album Perjalanan</h2>
+            <p id="albumSectionMeta" class="section-subheading">Kelompokkan foto dan video momen ke dalam album cerita.</p>
+          </div>
+          <button type="button" class="cta-pill-btn" onclick="openAlbumModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Buat Album</span>
+          </button>
+        </div>
+
+        <div id="albumsGrid" class="albums-grid">
+          <!-- Kartu album dirender dinamis -->
+        </div>
+      </section>
+
+      <!-- HALAMAN INDIVIDU: SEMUA GALERI -->
+      <section id="pageGaleri" class="gallery-page-section page-view-hidden" data-page-view="galeri" aria-label="Semua Galeri Momen">
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-heading">Galeri Momen</h2>
+            <p id="gpSubMeta" class="section-subheading">Jelajahi seluruh foto dan video perjalanan dalam satu halaman khusus.</p>
+          </div>
+          <button type="button" class="cta-pill-btn" onclick="openUploadModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Posting Momen</span>
+          </button>
+        </div>
+
+        <div class="ag-toolbar gp-toolbar">
+          <div class="ag-filter-chips" id="gpFilterChips">
+            <button type="button" class="filter-chip gp-filter-chip active" data-gp-filter="ALL" onclick="setGalleryPageFilter('ALL')">Semua</button>
+            <button type="button" class="filter-chip gp-filter-chip" data-gp-filter="PHOTO" onclick="setGalleryPageFilter('PHOTO')">Foto</button>
+            <button type="button" class="filter-chip gp-filter-chip" data-gp-filter="VIDEO" onclick="setGalleryPageFilter('VIDEO')">Video</button>
+            <button type="button" class="filter-chip gp-filter-chip" data-gp-filter="FAVORITE" onclick="setGalleryPageFilter('FAVORITE')">Favorit</button>
+          </div>
+        </div>
+
+        <div class="ag-search-row gp-search-row">
+          <input type="text" id="gpSearchInput" class="plain-input ag-search-input" placeholder="Cari judul, lokasi, atau cerita..." onkeydown="if(event.key==='Enter'){event.preventDefault(); applyGalleryPageSearch();}">
+          <input type="date" id="gpDateInput" class="date-input-ctrl" title="Filter tanggal" onchange="applyGalleryPageSearch()">
+          <button type="button" class="btn-primary-purple btn-sm-pill" onclick="applyGalleryPageSearch()">Cari</button>
+          <button type="button" id="gpResetFilterBtn" class="btn-ghost-sm hidden" onclick="resetGalleryPageSearch()">Reset</button>
+        </div>
+
+        <p id="gpResultMeta" class="section-subheading" style="margin-bottom:14px;">Memuat momen...</p>
+        <div id="gpGalleryGrid" class="gallery-grid"></div>
+
+        <div id="gpEmptyState" class="empty-state hidden">
+          <div class="empty-icon-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <h3>Belum ada momen ditemukan</h3>
+          <p>Coba ubah filter atau mulai unggah foto dan video perjalanan baru.</p>
+          <button type="button" class="cta-pill-btn" onclick="openUploadModal()">+ Posting Momen</button>
+        </div>
+
+        <div id="gpLoadMoreWrap" class="load-more-wrap hidden">
+          <button type="button" id="gpLoadMoreBtn" class="btn-outline-purple" onclick="loadMoreGalleryPagePosts()">Muat Lebih Banyak</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- TOMBOL MELAYANG KHUSUS MOBILE (RAMAH JEMPOL) -->
+    <button type="button" class="mobile-fab" aria-label="Posting foto atau video baru" onclick="openUploadModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+
+    <!-- BOTTOM DOCK MOBILE MENU -->
+    <nav id="mobileBottomDock" class="mobile-bottom-dock" aria-label="Navigasi Cepat Mobile">
+      <button type="button" class="dock-item active" data-dock-tab="beranda" onclick="navigateToPage('beranda')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>Beranda</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-tab="sorotan" onclick="navigateToPage('sorotan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Sorotan</span>
+      </button>
+
+      <button type="button" class="dock-item dock-item-cta" aria-label="Posting momen baru" onclick="openUploadModal()">
+        <span class="dock-cta-orb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <span>Posting</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-tab="album" onclick="navigateToPage('album')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Album</span>
+      </button>
+
+      <button type="button" class="dock-item" data-dock-tab="galeri" onclick="navigateToPage('galeri')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <span>Galeri</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- ==================== MODAL CONTAINER ==================== -->
-  <div class="modal-backdrop" id="modalBackdrop" onclick="onBackdropClick(event)">
-    <div class="modal-box" id="modalBox" role="dialog" aria-modal="true"></div>
+  <!-- MODAL: POSTING FOTO / VIDEO -->
+  <div id="uploadModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="uploadModalTitle">Posting Momen Perjalanan</h3>
+          <p>Otomatis masuk ke Galeri & Pintasan Hari Ini</p>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Tutup modal" onclick="closeUploadModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="uploadForm" class="modal-body" onsubmit="handleUploadSubmit(event)">
+        <div id="uploadAlert" class="alert-box hidden"></div>
+
+        <div class="drop-zone" id="dropZoneArea">
+          <input type="file" id="mediaFileInput" class="file-input-overlay" accept="image/*,video/*" multiple onchange="handleFileSelect(event)">
+          <div id="dropZonePrompt" class="drop-zone-prompt">
+            <div class="drop-zone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <strong>Pilih 1 atau Banyak Foto/Video Sekaligus</strong>
+            <span>Ketuk area ini atau tarik file ke sini • Video maks 20 MB/file</span>
+            <span class="drop-zone-cta-pill">Pilih Foto / Video</span>
+          </div>
+        </div>
+
+        <div id="uploadPreviewBox" class="upload-multi-wrap hidden"></div>
+
+        <div class="field-group">
+          <label for="postJudul">Judul Momen (opsional jika banyak file; otomatis jadi awalan judul)</label>
+          <input type="text" id="postJudul" class="plain-input" placeholder="contoh: Liburan Bromo (kosongkan untuk pakai nama file)" maxlength="100">
+        </div>
+
+        <div class="field-group">
+          <label for="postLokasi">Lokasi</label>
+          <input type="text" id="postLokasi" class="plain-input" placeholder="contoh: Jawa Timur, Indonesia" maxlength="100">
+        </div>
+
+        <div class="field-group">
+          <label for="postAlbumSelect">Masukkan ke Album (Opsional)</label>
+          <select id="postAlbumSelect" class="plain-input plain-select">
+            <option value="">Tanpa Album (Galeri Umum)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="postCerita">Cerita Singkat</label>
+          <textarea id="postCerita" class="plain-textarea" rows="3" placeholder="Ceritakan kesan perjalanan di momen ini..." maxlength="600"></textarea>
+        </div>
+
+        <div id="batchUploadProgress" class="batch-progress-box hidden">
+          <div class="batch-progress-row">
+            <span id="batchProgressText">Menyiapkan unggahan...</span>
+            <span id="batchProgressPct">0%</span>
+          </div>
+          <div class="lb-video-progress-track" style="width:100%;">
+            <div id="batchProgressFill" class="lb-video-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" id="uploadCancelBtn" class="btn-ghost-modal" onclick="closeUploadModal()">Batal</button>
+          <button type="submit" id="uploadSubmitBtn" class="btn-primary-purple">Publikasikan Momen</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <script>
-    /* =========================================================================
-     * STATE & IN-MEMORY CACHE (0-ms Route Switching + On-Demand Invalidation)
-     * ========================================================================= */
-    var ROUTES = [
-      { id: 'beranda', label: 'Beranda', title: 'Beranda', sub: 'Ringkasan Keuangan', icon: 'home' },
-      { id: 'transaksi', label: 'Transaksi', title: 'Transaksi', sub: 'Pemasukan & Pengeluaran', icon: 'list' },
-      { id: 'kalkulator', label: 'Kalkulator', title: 'Kalkulator', sub: 'Hitung & Isi Nominal', icon: 'calc' },
-      { id: 'tabungan', label: 'Tabungan', title: 'Tabungan & Dana Darurat', sub: 'Target & Progres Otomatis', icon: 'piggy' },
-      { id: 'cicilan', label: 'Cicilan', title: 'Cicilan', sub: 'Angsuran & Jatuh Tempo', icon: 'calendar' }
-    ];
-
-    var APP = {
-      currentRoute: 'beranda',
-      selectedChartMonthIdx: 5,
-      kategori: [],
-      cache: {
-        beranda: null,
-        transaksi: null,
-        tabungan: null,
-        cicilan: null
-      },
-      trxState: {
-        page: 1,
-        limit: 15,
-        items: [],
-        total: 0,
-        hasMore: false,
-        summary: { pemasukan: 0, pengeluaran: 0, selisih: 0 },
-        nextId: 'TRX-AUTO'
-      },
-      searchTimer: null,
-      calc: {
-        current: '0',
-        previous: null,
-        operator: null,
-        resetNext: false,
-        expression: ''
-      }
-    };
-
-    /* =========================================================================
-     * ICON SVG LIBRARY (100% Vector Inline, Clean & Consistent)
-     * ========================================================================= */
-    function svgIcon(name, size) {
-      var s = size || 20;
-      var paths = {
-        home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/>',
-        list: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-        calc: '<rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8.5" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="15.5" cy="11" r="1"/><circle cx="8.5" cy="15" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="15.5" cy="15" r="1"/><line x1="8" y1="18.5" x2="16" y2="18.5"/>',
-        piggy: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z"/><circle cx="15" cy="9" r="1"/>',
-        calendar: '<rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
-        arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
-        arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
-        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-        edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
-        trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-        check: '<polyline points="20 6 9 17 4 12"/>',
-        close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-        plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
-        chevronRight: '<polyline points="9 18 15 12 9 6"/>'
-      };
-      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.list) + '</svg>';
-    }
-
-    /* =========================================================================
-     * UTILS: FORMATTING, ESCAPING, RPC WRAPPER & TOAST
-     * ========================================================================= */
-    function esc(str) {
-      return String(str === null || str === undefined ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function formatRp(num) {
-      var n = Math.round(Number(num) || 0);
-      var sign = n < 0 ? '-' : '';
-      var abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      return sign + 'Rp ' + abs;
-    }
-
-    function formatShortDate(iso) {
-      if (!iso) return '-';
-      var parts = String(iso).split('-');
-      if (parts.length !== 3) return iso;
-      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      var mIdx = parseInt(parts[1], 10) - 1;
-      return parseInt(parts[2], 10) + ' ' + (months[mIdx] || parts[1]) + ' ' + parts[0];
-    }
-
-    function getTodayIso() {
-      var d = new Date();
-      var y = d.getFullYear();
-      var m = ('0' + (d.getMonth() + 1)).slice(-2);
-      var day = ('0' + d.getDate()).slice(-2);
-      return y + '-' + m + '-' + day;
-    }
-
-    function showToast(msg, type) {
-      var wrap = document.getElementById('toastWrap');
-      var el = document.createElement('div');
-      el.className = 'toast ' + (type || 'info');
-      el.textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(function () {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 200);
-      }, 3400);
-    }
-
-    var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzxfHWgrzVPJYOn4hsZloDNOxs543eGj4HQiVOEVv3ipgfws8yJCcF1ysXWFxFEooW_/exec';
-
-    function runServer(fnName, args) {
-      // Mode 1: Berjalan langsung di dalam Google Apps Script Web App
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise(function (resolve, reject) {
-          var runner = google.script.run
-            .withSuccessHandler(function (res) { resolve(res); })
-            .withFailureHandler(function (err) {
-              var msg = (err && err.message) ? err.message : String(err || 'Terjadi kesalahan server.');
-              reject(new Error(msg));
-            });
-          if (args === undefined) {
-            runner[fnName]();
-          } else {
-            runner[fnName](args);
-          }
-        });
-      }
-
-      // Mode 2: Koneksi langsung dari Vercel/Browser ke Google Apps Script (tanpa folder /api & tanpa API Key)
-      return fetch(GAS_WEBAPP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        redirect: 'follow',
-        body: JSON.stringify({ action: fnName, payload: args })
-      }).then(function (resp) {
-        return resp.text().then(function (text) {
-          var trimmed = String(text || '').trim();
-          if (!trimmed || trimmed.charAt(0) === '<') {
-            throw new Error('Google Apps Script mengembalikan halaman HTML, bukan JSON. Pastikan Code.gs sudah di-deploy versi terbaru dengan akses "Siapa saja (Anyone)".');
-          }
-          var parsed = null;
-          try {
-            parsed = JSON.parse(trimmed);
-          } catch (e) {
-            throw new Error('Respon dari Google Apps Script tidak valid JSON.');
-          }
-          if (!resp.ok || (parsed && parsed.success === false)) {
-            throw new Error((parsed && parsed.error) ? parsed.error : ('Permintaan gagal (HTTP ' + resp.status + ').'));
-          }
-          return parsed;
-        });
-      }).catch(function (err) {
-        var msg = (err && err.message) ? err.message : 'Gagal terhubung ke Google Sheets.';
-        throw new Error(msg);
-      });
-    }
-
-    function invalidateCaches(keys) {
-      for (var i = 0; i < keys.length; i++) {
-        APP.cache[keys[i]] = null;
-      }
-    }
-
-    function setRefreshSpinning(isSpinning) {
-      var btn = document.getElementById('btnRefreshTop');
-      if (!btn) return;
-      if (isSpinning) {
-        btn.classList.add('spinning');
-      } else {
-        btn.classList.remove('spinning');
-      }
-    }
-
-    /* =========================================================================
-     * ROUTER (5 SEPARATE PAGES + NAVIGATION SYNC)
-     * ========================================================================= */
-    function renderNavigations() {
-      var mHtml = '';
-      var dHtml = '';
-      for (var i = 0; i < ROUTES.length; i++) {
-        var r = ROUTES[i];
-        var activeCls = APP.currentRoute === r.id ? ' active' : '';
-        mHtml += '<button class="bnav-item' + activeCls + '" type="button" onclick="navigateTo(\'' + r.id + '\')">' +
-          svgIcon(r.icon, 20) + '<span>' + esc(r.label) + '</span></button>';
-        dHtml += '<button class="snav-item' + activeCls + '" type="button" onclick="navigateTo(\'' + r.id + '\')">' +
-          svgIcon(r.icon, 20) + '<span>' + esc(r.title) + '</span></button>';
-      }
-      document.getElementById('mobileNav').innerHTML = mHtml;
-      document.getElementById('desktopNav').innerHTML = dHtml;
-    }
-
-    function navigateTo(routeId, opts) {
-      var valid = false;
-      var routeObj = ROUTES[0];
-      for (var i = 0; i < ROUTES.length; i++) {
-        if (ROUTES[i].id === routeId) {
-          valid = true;
-          routeObj = ROUTES[i];
-          break;
-        }
-      }
-      if (!valid) routeId = 'beranda';
-
-      APP.currentRoute = routeId;
-      if (window.location.hash !== '#' + routeId) {
-        try { window.location.hash = routeId; } catch (e) {}
-      }
-
-      // Tampilkan hanya halaman yang aktif (5 halaman terpisah)
-      var pages = document.querySelectorAll('.route-page');
-      for (var p = 0; p < pages.length; p++) {
-        pages[p].classList.remove('active');
-      }
-      var targetEl = document.getElementById('page-' + routeId);
-      if (targetEl) targetEl.classList.add('active');
-
-      document.getElementById('topbarTitle').textContent = routeObj.title;
-      document.getElementById('topbarSub').textContent = routeObj.sub;
-      renderNavigations();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-
-      var force = opts && opts.force === true;
-      if (routeId === 'beranda') loadBeranda(force);
-      else if (routeId === 'transaksi') loadTransaksi(force, false);
-      else if (routeId === 'tabungan') loadTabungan(force);
-      else if (routeId === 'cicilan') loadCicilan(force);
-      else if (routeId === 'kalkulator') updateCalcUI();
-    }
-
-    function forceRefreshCurrent() {
-      if (APP.currentRoute === 'kalkulator') {
-        showToast('Kalkulator siap digunakan.', 'info');
-        return;
-      }
-      invalidateCaches([APP.currentRoute]);
-      navigateTo(APP.currentRoute, { force: true });
-      showToast('Menyegarkan data dari Google Sheets...', 'info');
-    }
-
-    /* =========================================================================
-     * HALAMAN 1: BERANDA
-     * ========================================================================= */
-    function loadBeranda(force) {
-      if (!force && APP.cache.beranda) {
-        renderBeranda(APP.cache.beranda);
-        return;
-      }
-
-      document.getElementById('berandaContent').innerHTML =
-        '<div class="beranda-top-grid">' +
-          '<div class="skeleton" style="height:230px;"></div>' +
-          '<div class="skeleton" style="height:230px;"></div>' +
-        '</div>' +
-        '<div class="beranda-bottom-grid">' +
-          '<div class="skeleton" style="height:190px;"></div>' +
-          '<div class="skeleton" style="height:190px;"></div>' +
-        '</div>';
-
-      setRefreshSpinning(true);
-      runServer('getBerandaData')
-        .then(function (data) {
-          APP.cache.beranda = data;
-          if (data.kategori && data.kategori.length) {
-            APP.kategori = data.kategori;
-            populateFilterKategoriDropdown();
-          }
-          if (data.grafik6Bulan && data.grafik6Bulan.length) {
-            APP.selectedChartMonthIdx = data.grafik6Bulan.length - 1;
-          }
-          renderBeranda(data);
-        })
-        .catch(function (err) {
-          document.getElementById('berandaContent').innerHTML =
-            '<div class="empty-state"><strong>Gagal memuat Beranda</strong><p>' + esc(err.message) + '</p></div>';
-          showToast(err.message, 'error');
-        })
-        .then(function () {
-          setRefreshSpinning(false);
-        });
-    }
-
-    function buildWaveChartSvg(months, activeIdx) {
-      var w = 340;
-      var h = 112;
-      var padX = 20;
-      var padTop = 26;
-      var padBot = 16;
-      var maxVal = 0;
-
-      for (var i = 0; i < months.length; i++) {
-        if (months[i].pengeluaran > maxVal) maxVal = months[i].pengeluaran;
-      }
-      if (maxVal <= 0) maxVal = 1;
-
-      var pts = [];
-      var step = months.length > 1 ? (w - padX * 2) / (months.length - 1) : 0;
-      for (var j = 0; j < months.length; j++) {
-        var x = padX + step * j;
-        var ratio = months[j].pengeluaran / maxVal;
-        var y = (h - padBot) - ratio * (h - padTop - padBot);
-        pts.push({ x: x, y: y, val: months[j].pengeluaran, label: months[j].label });
-      }
-
-      // Smooth cubic bezier curve
-      var lineD = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
-      for (var k = 0; k < pts.length - 1; k++) {
-        var p0 = pts[k];
-        var p1 = pts[k + 1];
-        var cx = ((p0.x + p1.x) / 2).toFixed(1);
-        lineD += ' C ' + cx + ' ' + p0.y.toFixed(1) + ', ' + cx + ' ' + p1.y.toFixed(1) + ', ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
-      }
-
-      var areaD = lineD + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + h + ' L ' + pts[0].x.toFixed(1) + ' ' + h + ' Z';
-      var activePt = pts[activeIdx] || pts[pts.length - 1];
-      var tooltipX = Math.max(58, Math.min(w - 58, activePt.x));
-      var tooltipY = Math.max(15, activePt.y - 12);
-
-      var dots = '';
-      for (var d = 0; d < pts.length; d++) {
-        var isSel = d === activeIdx;
-        dots += '<circle cx="' + pts[d].x.toFixed(1) + '" cy="' + pts[d].y.toFixed(1) + '" r="' + (isSel ? 5.5 : 3.2) + '" ' +
-          'fill="' + (isSel ? '#FFFFFF' : '#A855F7') + '" stroke="' + (isSel ? '#E040FB' : '#1C1C2E') + '" stroke-width="' + (isSel ? 2.5 : 1.5) + '" ' +
-          'style="cursor:pointer" onclick="selectWaveMonth(' + d + ')"></circle>';
-      }
-
-      return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none">' +
-        '<defs>' +
-          '<linearGradient id="waveStroke" x1="0%" y1="0%" x2="100%" y2="0%">' +
-            '<stop offset="0%" stop-color="#E040FB"/>' +
-            '<stop offset="55%" stop-color="#A855F7"/>' +
-            '<stop offset="100%" stop-color="#6366F1"/>' +
-          '</linearGradient>' +
-          '<linearGradient id="waveFill" x1="0%" y1="0%" x2="0%" y2="100%">' +
-            '<stop offset="0%" stop-color="#A855F7" stop-opacity="0.28"/>' +
-            '<stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>' +
-          '</linearGradient>' +
-        '</defs>' +
-        '<path d="' + areaD + '" fill="url(#waveFill)"></path>' +
-        '<path d="' + lineD + '" fill="none" stroke="url(#waveStroke)" stroke-width="2.8" stroke-linecap="round"></path>' +
-        '<text x="' + tooltipX.toFixed(1) + '" y="' + tooltipY.toFixed(1) + '" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">' + esc(formatRp(activePt.val)) + '</text>' +
-        dots +
-      '</svg>';
-    }
-
-    function selectWaveMonth(idx) {
-      APP.selectedChartMonthIdx = idx;
-      if (APP.cache.beranda) {
-        renderBeranda(APP.cache.beranda);
-      }
-    }
-
-    function buildRingSvg(percent, size) {
-      var s = size || 60;
-      var r = (s / 2) - 5;
-      var c = 2 * Math.PI * r;
-      var offset = c - (Math.min(100, Math.max(0, percent)) / 100) * c;
-      return '<div class="ring-wrap" style="width:' + s + 'px;height:' + s + 'px;">' +
-        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" style="transform:rotate(-90deg)">' +
-          '<defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
-            '<stop offset="0%" stop-color="#E040FB"/><stop offset="100%" stop-color="#7C3AED"/>' +
-          '</linearGradient></defs>' +
-          '<circle cx="' + (s / 2) + '" cy="' + (s / 2) + '" r="' + r + '" fill="none" stroke="rgba(167,139,250,0.18)" stroke-width="5.5"/>' +
-          '<circle cx="' + (s / 2) + '" cy="' + (s / 2) + '" r="' + r + '" fill="none" stroke="url(#ringGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"/>' +
-        '</svg>' +
-        '<div class="ring-label tabular">' + percent + '%</div>' +
-      '</div>';
-    }
-
-    function renderBeranda(data) {
-      var months = data.grafik6Bulan || [];
-      var activeIdx = Math.min(APP.selectedChartMonthIdx, Math.max(0, months.length - 1));
-      var selectedMonth = months[activeIdx] || { label: data.bulanIni.label, pengeluaran: data.bulanIni.pengeluaran, pemasukan: data.bulanIni.pemasukan };
-      var selectedRatio = selectedMonth.pemasukan > 0
-        ? Math.min(100, Math.round((selectedMonth.pengeluaran / selectedMonth.pemasukan) * 100))
-        : (selectedMonth.pengeluaran > 0 ? 100 : 0);
-
-      // Month Pills
-      var pillsHtml = '';
-      for (var m = 0; m < months.length; m++) {
-        pillsHtml += '<button type="button" class="month-pill' + (m === activeIdx ? ' active' : '') + '" onclick="selectWaveMonth(' + m + ')">' + esc(months[m].label) + '</button>';
-      }
-
-      // Tabungan Mini Cards (Grid 2 kolom)
-      var tabHtml = '';
-      var tabItems = (data.tabunganSummary && data.tabunganSummary.items) ? data.tabunganSummary.items : [];
-      if (tabItems.length === 0) {
-        tabHtml = '<div class="empty-state"><strong>Belum ada target tabungan</strong><p>Buat target tabungan atau dana darurat pertama Anda.</p></div>';
-      } else {
-        tabHtml = '<div class="grid-2">';
-        for (var t = 0; t < tabItems.length; t++) {
-          var tb = tabItems[t];
-          var isDarurat = tb.jenis === 'Dana Darurat';
-          tabHtml += '<div class="goal-mini-card" style="cursor:pointer" onclick="navigateTo(\'tabungan\')">' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-              '<span class="squircle-badge' + (isDarurat ? ' darurat' : '') + '">' + svgIcon(isDarurat ? 'shield' : 'piggy', 18) + '</span>' +
-              '<span class="badge ' + (isDarurat ? 'badge-red' : 'badge-purple') + '">' + tb.progressPersen + '%</span>' +
-            '</div>' +
-            '<div>' +
-              '<div style="font-weight:700;font-size:13.5px;word-break:break-word;">' + esc(tb.nama) + '</div>' +
-              '<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;" class="tabular">' + esc(formatRp(tb.terkumpul)) + ' / ' + esc(formatRp(tb.target)) + '</div>' +
-            '</div>' +
-            '<div class="progress-track"><div class="progress-fill' + (tb.progressPersen >= 100 ? ' done' : '') + '" style="width:' + tb.progressPersen + '%"></div></div>' +
-          '</div>';
-        }
-        tabHtml += '</div>';
-      }
-
-      // Cicilan Jatuh Tempo
-      var cicHtml = '';
-      var cicItems = (data.cicilanSummary && data.cicilanSummary.jatuhTempoItems) ? data.cicilanSummary.jatuhTempoItems : [];
-      if (cicItems.length === 0) {
-        cicHtml = '<div class="empty-state"><strong>Tidak ada cicilan jatuh tempo</strong><p>Semua kewajiban cicilan aman atau sudah lunas.</p></div>';
-      } else {
-        cicHtml = '<div class="item-list">';
-        for (var c = 0; c < cicItems.length; c++) {
-          var ci = cicItems[c];
-          var dueBadge = '';
-          if (ci.hariLagi < 0) {
-            dueBadge = '<span class="badge badge-red">Telat ' + Math.abs(ci.hariLagi) + ' hr</span>';
-          } else if (ci.hariLagi === 0) {
-            dueBadge = '<span class="badge badge-red">Hari ini</span>';
-          } else if (ci.hariLagi <= 7) {
-            dueBadge = '<span class="badge badge-amber">' + ci.hariLagi + ' hari lagi</span>';
-          } else {
-            dueBadge = '<span class="badge badge-purple">' + esc(formatShortDate(ci.jatuhTempo)) + '</span>';
-          }
-
-          cicHtml += '<div class="trx-row">' +
-            '<div class="trx-left">' +
-              '<span class="trx-icon out">' + svgIcon('calendar', 18) + '</span>' +
-              '<div class="trx-info">' +
-                '<div class="trx-title">' + esc(ci.nama) + '</div>' +
-                '<div class="trx-meta">' +
-                  dueBadge +
-                  '<span>Sisa ' + esc(formatRp(ci.sisaBayar)) + ' (' + ci.progressPersen + '%)</span>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="trx-right">' +
-              '<div class="trx-amount tabular" style="color:#FFFFFF;">' + esc(formatRp(ci.cicilanPerBulan)) + '</div>' +
-              '<button class="btn btn-primary btn-sm" type="button" onclick="confirmBayarCicilanById(\'' + esc(ci.id) + '\')">Bayar</button>' +
-            '</div>' +
-          '</div>';
-        }
-        cicHtml += '</div>';
-      }
-
-      // Render Full Beranda
-      var html =
-        '<div class="beranda-top-grid">' +
-          '<div class="hero-stack">' +
-            '<div class="hero-card">' +
-              '<svg class="hero-card-orb" viewBox="0 0 200 200" fill="none">' +
-                '<circle cx="100" cy="100" r="90" stroke="#FFFFFF" stroke-width="1.2"/>' +
-                '<circle cx="100" cy="100" r="76" stroke="#FFFFFF" stroke-width="1.2"/>' +
-                '<circle cx="100" cy="100" r="62" stroke="#FFFFFF" stroke-width="1.2"/>' +
-                '<circle cx="100" cy="100" r="48" stroke="#FFFFFF" stroke-width="1.2"/>' +
-                '<circle cx="100" cy="100" r="34" stroke="#FFFFFF" stroke-width="1.2"/>' +
-              '</svg>' +
-              '<div class="hero-top-row">' +
-                '<span class="hero-chip">' + svgIcon('shield', 14) + ' DompetKu Aktif</span>' +
-                '<span style="font-size:12px;font-weight:700;opacity:0.9;">' + esc(data.bulanIni.label) + '</span>' +
-              '</div>' +
-              '<div class="hero-label">Total Saldo Saat Ini</div>' +
-              '<div class="hero-saldo tabular">' + esc(formatRp(data.saldo)) + '</div>' +
-              '<div class="hero-footer">' +
-                '<span class="hero-meta">Tabungan: <strong class="tabular">' + esc(formatRp(data.tabunganSummary.totalTerkumpul)) + '</strong> (' + data.tabunganSummary.progressPersen + '%)</span>' +
-                '<button class="hero-cta" type="button" onclick="openTransaksiModal()">' + svgIcon('plus', 15) + ' Catat</button>' +
-              '</div>' +
-            '</div>' +
-
-            '<div class="grid-2">' +
-              '<div class="metric-card" style="cursor:pointer" onclick="navigateTo(\'transaksi\')">' +
-                '<div class="metric-top">' +
-                  '<span class="metric-label">Total Pemasukan</span>' +
-                  '<span class="metric-icon in">' + svgIcon('arrowUp', 16) + '</span>' +
-                '</div>' +
-                '<div class="metric-val tabular" style="color:var(--green);">' + esc(formatRp(data.totalPemasukan)) + '</div>' +
-                '<div class="metric-sub tabular">Bulan ini: ' + esc(formatRp(data.bulanIni.pemasukan)) + '</div>' +
-              '</div>' +
-              '<div class="metric-card" style="cursor:pointer" onclick="navigateTo(\'transaksi\')">' +
-                '<div class="metric-top">' +
-                  '<span class="metric-label">Total Pengeluaran</span>' +
-                  '<span class="metric-icon out">' + svgIcon('arrowDown', 16) + '</span>' +
-                '</div>' +
-                '<div class="metric-val tabular" style="color:var(--red);">' + esc(formatRp(data.totalPengeluaran)) + '</div>' +
-                '<div class="metric-sub tabular">Bulan ini: ' + esc(formatRp(data.bulanIni.pengeluaran)) + '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="card wave-card">' +
-            '<div class="card-header" style="margin-bottom:8px;">' +
-              '<div class="card-title">Statistik Pengeluaran</div>' +
-              '<button class="link-btn" type="button" onclick="navigateTo(\'transaksi\')">Detail ' + svgIcon('chevronRight', 14) + '</button>' +
-            '</div>' +
-            '<div class="month-pills">' + pillsHtml + '</div>' +
-            '<div class="wave-svg-wrap">' + (months.length ? buildWaveChartSvg(months, activeIdx) : '') + '</div>' +
-            '<div class="wave-footer">' +
-              '<div>' +
-                '<div style="font-size:12px;color:var(--text-secondary);">Pengeluaran ' + esc(selectedMonth.label) + '</div>' +
-                '<div class="tabular" style="font-size:17px;font-weight:800;margin-top:2px;">' + esc(formatRp(selectedMonth.pengeluaran)) + '</div>' +
-                '<div style="font-size:11.5px;color:var(--text-muted);" class="tabular">Pemasukan: ' + esc(formatRp(selectedMonth.pemasukan)) + '</div>' +
-              '</div>' +
-              buildRingSvg(selectedRatio, 62) +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="beranda-bottom-grid">' +
-          '<div class="card">' +
-            '<div class="card-header">' +
-              '<div>' +
-                '<div class="card-title">Tabungan &amp; Dana Darurat</div>' +
-                '<div style="font-size:11.5px;color:var(--text-muted);">Total progres ' + data.tabunganSummary.progressPersen + '% dari ' + esc(formatRp(data.tabunganSummary.totalTarget)) + '</div>' +
-              '</div>' +
-              '<button class="link-btn" type="button" onclick="navigateTo(\'tabungan\')">Kelola ' + svgIcon('chevronRight', 14) + '</button>' +
-            '</div>' +
-            tabHtml +
-          '</div>' +
-
-          '<div class="card">' +
-            '<div class="card-header">' +
-              '<div>' +
-                '<div class="card-title">Cicilan Jatuh Tempo</div>' +
-                '<div style="font-size:11.5px;color:var(--text-muted);">' + data.cicilanSummary.jumlahAktif + ' aktif · Sisa ' + esc(formatRp(data.cicilanSummary.totalSisaKewajiban)) + '</div>' +
-              '</div>' +
-              '<button class="link-btn" type="button" onclick="navigateTo(\'cicilan\')">Semua ' + svgIcon('chevronRight', 14) + '</button>' +
-            '</div>' +
-            cicHtml +
-          '</div>' +
-        '</div>';
-
-      document.getElementById('berandaContent').innerHTML = html;
-    }
-
-    /* =========================================================================
-     * HALAMAN 2: TRANSAKSI (BACKEND SEARCH, FILTER, PAGINATION & CRUD)
-     * ========================================================================= */
-    function getTransaksiFilterParams(pageNum) {
-      return {
-        search: (document.getElementById('filterSearch').value || '').trim(),
-        bulan: document.getElementById('filterBulan').value || '',
-        jenis: document.getElementById('filterJenis').value || 'SEMUA',
-        kategori: document.getElementById('filterKategori').value || 'SEMUA',
-        page: pageNum || 1,
-        limit: APP.trxState.limit
-      };
-    }
-
-    function populateFilterKategoriDropdown() {
-      var sel = document.getElementById('filterKategori');
-      if (!sel) return;
-      var current = sel.value || 'SEMUA';
-      var seen = {};
-      var html = '<option value="SEMUA">Semua Kategori</option>';
-      for (var i = 0; i < APP.kategori.length; i++) {
-        var name = APP.kategori[i].nama;
-        if (seen[name]) continue;
-        seen[name] = true;
-        html += '<option value="' + esc(name) + '">' + esc(name) + '</option>';
-      }
-      sel.innerHTML = html;
-      sel.value = current;
-    }
-
-    function onFilterSearchInput() {
-      if (APP.searchTimer) clearTimeout(APP.searchTimer);
-      APP.searchTimer = setTimeout(function () {
-        applyTransaksiFilter();
-      }, 360);
-    }
-
-    function applyTransaksiFilter() {
-      APP.cache.transaksi = null;
-      loadTransaksi(true, false);
-    }
-
-    function loadTransaksi(force, appendMode) {
-      if (!force && !appendMode && APP.cache.transaksi) {
-        renderTransaksiPage(APP.cache.transaksi);
-        return;
-      }
-
-      var targetPage = appendMode ? (APP.trxState.page + 1) : 1;
-      var params = getTransaksiFilterParams(targetPage);
-
-      if (!appendMode) {
-        document.getElementById('trxListWrap').innerHTML =
-          '<div class="item-list"><div class="skeleton" style="height:76px;"></div><div class="skeleton" style="height:76px;"></div><div class="skeleton" style="height:76px;"></div></div>';
-        document.getElementById('trxLoadMoreWrap').innerHTML = '';
-      } else {
-        document.getElementById('trxLoadMoreWrap').innerHTML = '<span style="font-size:12.5px;color:var(--text-secondary);">Memuat transaksi lainnya...</span>';
-      }
-
-      setRefreshSpinning(true);
-      runServer('getTransaksiList', params)
-        .then(function (res) {
-          if (res.kategori && res.kategori.length) {
-            APP.kategori = res.kategori;
-            populateFilterKategoriDropdown();
-          }
-          APP.trxState.page = res.page;
-          APP.trxState.total = res.total;
-          APP.trxState.hasMore = res.hasMore;
-          APP.trxState.summary = res.summary;
-          APP.trxState.nextId = res.nextId;
-          APP.trxState.items = appendMode ? APP.trxState.items.concat(res.items) : res.items;
-
-          APP.cache.transaksi = {
-            items: APP.trxState.items.slice(),
-            total: APP.trxState.total,
-            hasMore: APP.trxState.hasMore,
-            summary: APP.trxState.summary,
-            nextId: APP.trxState.nextId
-          };
-          renderTransaksiPage(APP.cache.transaksi);
-        })
-        .catch(function (err) {
-          document.getElementById('trxListWrap').innerHTML =
-            '<div class="empty-state"><strong>Gagal memuat transaksi</strong><p>' + esc(err.message) + '</p></div>';
-          showToast(err.message, 'error');
-        })
-        .then(function () {
-          setRefreshSpinning(false);
-        });
-    }
-
-    function renderTransaksiPage(state) {
-      var s = state.summary || { pemasukan: 0, pengeluaran: 0, selisih: 0 };
-      document.getElementById('trxSummaryStrip').innerHTML =
-        '<div class="metric-card">' +
-          '<span class="metric-label">Pemasukan</span>' +
-          '<span class="metric-val tabular" style="color:var(--green);">' + esc(formatRp(s.pemasukan)) + '</span>' +
-        '</div>' +
-        '<div class="metric-card">' +
-          '<span class="metric-label">Pengeluaran</span>' +
-          '<span class="metric-val tabular" style="color:var(--red);">' + esc(formatRp(s.pengeluaran)) + '</span>' +
-        '</div>' +
-        '<div class="metric-card">' +
-          '<span class="metric-label">Selisih</span>' +
-          '<span class="metric-val tabular" style="color:' + (s.selisih >= 0 ? '#FFFFFF' : 'var(--red)') + ';">' + esc(formatRp(s.selisih)) + '</span>' +
-        '</div>';
-
-      var items = state.items || [];
-      if (items.length === 0) {
-        document.getElementById('trxListWrap').innerHTML =
-          '<div class="empty-state"><strong>Belum ada transaksi yang cocok</strong><p>Coba ubah filter atau klik tombol Tambah untuk mencatat transaksi baru.</p></div>';
-        document.getElementById('trxLoadMoreWrap').innerHTML = '';
-        return;
-      }
-
-      var html = '<div class="item-list">';
-      for (var i = 0; i < items.length; i++) {
-        var t = items[i];
-        var isIn = t.jenis === 'Pemasukan';
-        var refBadge = t.refId ? '<span class="badge badge-purple">' + esc(t.refId) + '</span>' : '';
-        html += '<div class="trx-row">' +
-          '<div class="trx-left">' +
-            '<span class="trx-icon ' + (isIn ? 'in' : 'out') + '">' + svgIcon(isIn ? 'arrowUp' : 'arrowDown', 18) + '</span>' +
-            '<div class="trx-info">' +
-              '<div class="trx-title">' + esc(t.kategori) + '</div>' +
-              (t.catatan ? '<div class="trx-note">' + esc(t.catatan) + '</div>' : '') +
-              '<div class="trx-meta">' +
-                '<span>' + esc(formatShortDate(t.tanggal)) + '</span>' +
-                '<span>·</span>' +
-                '<span class="tabular">' + esc(t.id) + '</span>' +
-                refBadge +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="trx-right">' +
-            '<div class="trx-amount tabular ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '-') + esc(formatRp(t.nominal)) + '</div>' +
-            '<div class="row-actions">' +
-              '<button class="mini-icon-btn" type="button" title="Edit Transaksi" onclick="openEditTransaksiById(\'' + esc(t.id) + '\')">' + svgIcon('edit', 14) + '</button>' +
-              '<button class="mini-icon-btn del" type="button" title="Hapus Transaksi" onclick="confirmDeleteTransaksiById(\'' + esc(t.id) + '\')">' + svgIcon('trash', 14) + '</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }
-      html += '</div>';
-      document.getElementById('trxListWrap').innerHTML = html;
-
-      var loadMoreHtml = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Menampilkan ' + items.length + ' dari ' + state.total + ' transaksi</div>';
-      if (state.hasMore) {
-        loadMoreHtml += '<button class="btn btn-secondary btn-sm" type="button" onclick="loadTransaksi(true, true)">Muat Lebih Banyak</button>';
-      }
-      document.getElementById('trxLoadMoreWrap').innerHTML = loadMoreHtml;
-    }
-
-    function openEditTransaksiById(id) {
-      var list = APP.trxState.items || [];
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-          openTransaksiModal({ mode: 'edit', item: list[i] });
-          return;
-        }
-      }
-    }
-
-    function openTransaksiModal(opts) {
-      var cfg = opts || {};
-      var isEdit = cfg.mode === 'edit' && cfg.item;
-      var item = isEdit ? cfg.item : {
-        id: APP.trxState.nextId || 'TRX-AUTO',
-        tanggal: getTodayIso(),
-        jenis: cfg.defaultJenis || 'Pengeluaran',
-        kategori: '',
-        nominal: cfg.defaultNominal || '',
-        catatan: '',
-        refId: ''
-      };
-
-      var html =
-        '<div class="modal-head">' +
-          '<h2 class="modal-title">' + (isEdit ? 'Edit Transaksi' : 'Tambah Transaksi') + '</h2>' +
-          '<button class="icon-btn" type="button" onclick="closeModal()">' + svgIcon('close', 17) + '</button>' +
-        '</div>' +
-        '<form class="form-stack" id="trxForm" onsubmit="submitTransaksiForm(event)">' +
-          '<input type="hidden" id="trxMode" value="' + (isEdit ? 'edit' : 'create') + '">' +
-          '<div class="form-row-2">' +
-            '<div class="field">' +
-              '<label>ID Otomatis</label>' +
-              '<input class="input tabular" id="trxId" value="' + esc(item.id) + '" readonly>' +
-            '</div>' +
-            '<div class="field">' +
-              '<label>Tanggal</label>' +
-              '<input class="input" type="date" id="trxTanggal" value="' + esc(item.tanggal) + '" required>' +
-            '</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Jenis Transaksi</label>' +
-            '<input type="hidden" id="trxJenis" value="' + esc(item.jenis) + '">' +
-            '<div class="seg-toggle">' +
-              '<button type="button" id="segIn" class="seg-btn' + (item.jenis === 'Pemasukan' ? ' active in' : '') + '" onclick="setTrxJenis(\'Pemasukan\')">Pemasukan</button>' +
-              '<button type="button" id="segOut" class="seg-btn' + (item.jenis === 'Pengeluaran' ? ' active out' : '') + '" onclick="setTrxJenis(\'Pengeluaran\')">Pengeluaran</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Kategori</label>' +
-            '<select class="select" id="trxKategori" required></select>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Nominal (Rp)</label>' +
-            '<input class="input tabular" type="number" id="trxNominal" min="1" step="1" placeholder="Contoh: 50000" value="' + esc(item.nominal) + '" required>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Catatan (Opsional)</label>' +
-            '<textarea class="textarea" id="trxCatatan" rows="2" placeholder="Keterangan singkat transaksi...">' + esc(item.catatan) + '</textarea>' +
-          '</div>' +
-          (item.refId ? '<div style="font-size:11.5px;color:var(--purple-400);">Terhubung ke referensi: <strong>' + esc(item.refId) + '</strong></div>' : '') +
-          '<div style="display:flex;gap:10px;margin-top:4px;">' +
-            '<button class="btn btn-secondary" type="button" style="flex:1;" onclick="closeModal()">Batal</button>' +
-            '<button class="btn btn-primary" type="submit" id="btnSubmitTrx" style="flex:1.5;">' + (isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi') + '</button>' +
-          '</div>' +
-        '</form>';
-
-      openModal(html);
-      populateTrxFormKategori(item.jenis, item.kategori);
-
-      if (!isEdit) {
-        runServer('getNextEntityId', 'TRANSAKSI').then(function (r) {
-          var idInput = document.getElementById('trxId');
-          if (idInput && r && r.nextId) {
-            idInput.value = r.nextId;
-            APP.trxState.nextId = r.nextId;
-          }
-        }).catch(function () {});
-      }
-    }
-
-    function setTrxJenis(jenis) {
-      document.getElementById('trxJenis').value = jenis;
-      var btnIn = document.getElementById('segIn');
-      var btnOut = document.getElementById('segOut');
-      btnIn.className = 'seg-btn' + (jenis === 'Pemasukan' ? ' active in' : '');
-      btnOut.className = 'seg-btn' + (jenis === 'Pengeluaran' ? ' active out' : '');
-      populateTrxFormKategori(jenis, '');
-    }
-
-    function populateTrxFormKategori(jenis, selectedNama) {
-      var sel = document.getElementById('trxKategori');
-      if (!sel) return;
-      var list = [];
-      for (var i = 0; i < APP.kategori.length; i++) {
-        if (APP.kategori[i].jenis === jenis) {
-          list.push(APP.kategori[i].nama);
-        }
-      }
-      if (list.length === 0) {
-        list = jenis === 'Pemasukan'
-          ? ['Gaji', 'Bonus & Proyek', 'Usaha & Sampingan', 'Tarik Tabungan', 'Lainnya']
-          : ['Makan & Minum', 'Transportasi', 'Tagihan & Utilitas', 'Belanja Harian', 'Tabungan', 'Dana Darurat', 'Cicilan', 'Lainnya'];
-      }
-      if (selectedNama && list.indexOf(selectedNama) === -1) {
-        list.unshift(selectedNama);
-      }
-      var html = '';
-      for (var j = 0; j < list.length; j++) {
-        html += '<option value="' + esc(list[j]) + '">' + esc(list[j]) + '</option>';
-      }
-      sel.innerHTML = html;
-      if (selectedNama) sel.value = selectedNama;
-    }
-
-    function submitTransaksiForm(ev) {
-      ev.preventDefault();
-      var btn = document.getElementById('btnSubmitTrx');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      var payload = {
-        mode: document.getElementById('trxMode').value,
-        id: document.getElementById('trxId').value,
-        tanggal: document.getElementById('trxTanggal').value,
-        jenis: document.getElementById('trxJenis').value,
-        kategori: document.getElementById('trxKategori').value,
-        nominal: Number(document.getElementById('trxNominal').value),
-        catatan: document.getElementById('trxCatatan').value
-      };
-
-      runServer('saveTransaksi', payload)
-        .then(function (res) {
-          closeModal();
-          showToast(res.message || 'Transaksi tersimpan.', 'success');
-          invalidateCaches(['beranda', 'transaksi', 'tabungan', 'cicilan']);
-          navigateTo(APP.currentRoute, { force: true });
-        })
-        .catch(function (err) {
-          showToast(err.message, 'error');
-          btn.disabled = false;
-          btn.textContent = payload.mode === 'edit' ? 'Simpan Perubahan' : 'Simpan Transaksi';
-        });
-    }
-
-    function confirmDeleteTransaksiById(id) {
-      var list = APP.trxState.items || [];
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-          var t = list[i];
-          confirmDeleteTransaksi(t.id, t.kategori, t.nominal, t.refId || '');
-          return;
-        }
-      }
-    }
-
-    function confirmDeleteTransaksi(id, kategori, nominal, refId) {
-      var extraWarn = refId
-        ? '<p style="font-size:12.5px;color:var(--amber);margin-top:8px;">Transaksi ini terhubung ke <strong>' + esc(refId) + '</strong>. Menghapusnya akan otomatis mengembalikan progres Tabungan/Cicilan terkait agar saldo tetap akurat.</p>'
-        : '';
-      openConfirmModal(
-        'Hapus Transaksi?',
-        '<p style="color:var(--text-secondary);font-size:13.5px;">Anda yakin ingin menghapus transaksi <strong>' + esc(kategori) + '</strong> sebesar <strong class="tabular">' + esc(formatRp(nominal)) + '</strong>?</p>' + extraWarn,
-        'Ya, Hapus',
-        'btn-danger',
-        function () {
-          return runServer('deleteTransaksi', id).then(function (res) {
-            showToast(res.message || 'Transaksi dihapus.', 'success');
-            invalidateCaches(['beranda', 'transaksi', 'tabungan', 'cicilan']);
-            navigateTo(APP.currentRoute, { force: true });
-          });
-        }
-      );
-    }
-
-    function handleExportCsv() {
-      var btn = document.getElementById('btnExportCsv');
-      btn.disabled = true;
-      var params = getTransaksiFilterParams(1);
-      runServer('exportTransaksiCsv', params)
-        .then(function (res) {
-          if (!res.totalRows) {
-            showToast('Tidak ada data transaksi untuk diekspor.', 'info');
-            return;
-          }
-          var blob = new Blob([res.csvContent], { type: 'text/csv;charset=utf-8;' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = res.filename || 'DompetKu-Transaksi.csv';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('Berhasil export ' + res.totalRows + ' baris ke CSV.', 'success');
-        })
-        .catch(function (err) {
-          showToast(err.message, 'error');
-        })
-        .then(function () {
-          btn.disabled = false;
-        });
-    }
-
-    /* =========================================================================
-     * HALAMAN 3: KALKULATOR (+ - x : % + LANGSUNG ISI NOMINAL)
-     * ========================================================================= */
-    function calcFormatDisplay(valStr) {
-      if (valStr === 'Error') return 'Error';
-      var parts = String(valStr).split('.');
-      var intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      return parts.length > 1 ? intPart + ',' + parts[1] : intPart;
-    }
-
-    function getCalcNumericValue() {
-      var num = parseFloat(APP.calc.current);
-      if (isNaN(num) || !isFinite(num)) return 0;
-      return Math.max(0, Math.round(num));
-    }
-
-    function updateCalcUI() {
-      var disp = document.getElementById('calcDisplay');
-      var expr = document.getElementById('calcExpr');
-      var prev = document.getElementById('calcRupiahPreview');
-      if (!disp) return;
-      disp.textContent = calcFormatDisplay(APP.calc.current);
-      expr.textContent = APP.calc.expression || '0';
-      prev.textContent = formatRp(getCalcNumericValue());
-    }
-
-    function calcClear() {
-      APP.calc = { current: '0', previous: null, operator: null, resetNext: false, expression: '' };
-      updateCalcUI();
-    }
-
-    function calcBackspace() {
-      if (APP.calc.resetNext || APP.calc.current === 'Error') {
-        APP.calc.current = '0';
-        APP.calc.resetNext = false;
-      } else if (APP.calc.current.length <= 1 || (APP.calc.current.length === 2 && APP.calc.current.charAt(0) === '-')) {
-        APP.calc.current = '0';
-      } else {
-        APP.calc.current = APP.calc.current.slice(0, -1);
-      }
-      updateCalcUI();
-    }
-
-    function calcDigit(d) {
-      if (APP.calc.current === 'Error') APP.calc.current = '0';
-      if (APP.calc.resetNext) {
-        APP.calc.current = (d === '00') ? '0' : d;
-        APP.calc.resetNext = false;
-      } else if (APP.calc.current === '0') {
-        APP.calc.current = (d === '00') ? '0' : d;
-      } else if (APP.calc.current.length < 15) {
-        APP.calc.current += d;
-      }
-      updateCalcUI();
-    }
-
-    function calcDot() {
-      if (APP.calc.resetNext) {
-        APP.calc.current = '0.';
-        APP.calc.resetNext = false;
-      } else if (APP.calc.current.indexOf('.') === -1) {
-        APP.calc.current += '.';
-      }
-      updateCalcUI();
-    }
-
-    function computeBinary(a, b, op) {
-      if (op === '+') return a + b;
-      if (op === '-') return a - b;
-      if (op === '*') return a * b;
-      if (op === '/') return b === 0 ? NaN : a / b;
-      return b;
-    }
-
-    function opSymbol(op) {
-      if (op === '*') return '×';
-      if (op === '/') return '÷';
-      if (op === '-') return '−';
-      return op;
-    }
-
-    function calcOp(op) {
-      var curVal = parseFloat(APP.calc.current);
-      if (isNaN(curVal)) curVal = 0;
-
-      if (APP.calc.operator && !APP.calc.resetNext && APP.calc.previous !== null) {
-        var res = computeBinary(APP.calc.previous, curVal, APP.calc.operator);
-        if (isNaN(res) || !isFinite(res)) {
-          APP.calc.current = 'Error';
-          APP.calc.previous = null;
-          APP.calc.operator = null;
-          APP.calc.expression = '';
-          updateCalcUI();
-          return;
-        }
-        curVal = Math.round(res * 1000000) / 1000000;
-        APP.calc.current = String(curVal);
-      }
-
-      APP.calc.previous = curVal;
-      APP.calc.operator = op;
-      APP.calc.resetNext = true;
-      APP.calc.expression = calcFormatDisplay(String(curVal)) + ' ' + opSymbol(op);
-      updateCalcUI();
-    }
-
-    function calcPercent() {
-      var curVal = parseFloat(APP.calc.current);
-      if (isNaN(curVal)) return;
-      if (APP.calc.previous !== null && (APP.calc.operator === '+' || APP.calc.operator === '-')) {
-        curVal = (APP.calc.previous * curVal) / 100;
-      } else {
-        curVal = curVal / 100;
-      }
-      curVal = Math.round(curVal * 1000000) / 1000000;
-      APP.calc.current = String(curVal);
-      APP.calc.resetNext = false;
-      updateCalcUI();
-    }
-
-    function calcEquals() {
-      if (!APP.calc.operator || APP.calc.previous === null) {
-        updateCalcUI();
-        return;
-      }
-      var curVal = parseFloat(APP.calc.current);
-      if (isNaN(curVal)) curVal = 0;
-      var res = computeBinary(APP.calc.previous, curVal, APP.calc.operator);
-      APP.calc.expression = calcFormatDisplay(String(APP.calc.previous)) + ' ' + opSymbol(APP.calc.operator) + ' ' + calcFormatDisplay(String(curVal)) + ' =';
-      if (isNaN(res) || !isFinite(res)) {
-        APP.calc.current = 'Error';
-      } else {
-        APP.calc.current = String(Math.round(res * 1000000) / 1000000);
-      }
-      APP.calc.previous = null;
-      APP.calc.operator = null;
-      APP.calc.resetNext = true;
-      updateCalcUI();
-    }
-
-    function useCalcResult(target) {
-      if (APP.calc.operator && APP.calc.previous !== null && !APP.calc.resetNext) {
-        calcEquals();
-      }
-      var nominal = getCalcNumericValue();
-      if (nominal <= 0) {
-        showToast('Hitung nominal lebih dari Rp 0 terlebih dahulu.', 'error');
-        return;
-      }
-
-      if (target === 'pemasukan') {
-        navigateTo('transaksi');
-        openTransaksiModal({ defaultJenis: 'Pemasukan', defaultNominal: nominal });
-      } else if (target === 'pengeluaran') {
-        navigateTo('transaksi');
-        openTransaksiModal({ defaultJenis: 'Pengeluaran', defaultNominal: nominal });
-      } else if (target === 'tabungan') {
-        navigateTo('tabungan');
-        var afterLoad = function (data) {
-          if (data && data.items && data.items.length > 0) {
-            openMutasiTabunganModal(data.items[0].id, 'SETOR', nominal);
-          } else {
-            openTabunganModal({ defaultTarget: nominal });
-          }
-        };
-        if (APP.cache.tabungan) {
-          afterLoad(APP.cache.tabungan);
-        } else {
-          runServer('getTabunganList').then(function (d) {
-            APP.cache.tabungan = d;
-            renderTabungan(d);
-            afterLoad(d);
-          }).catch(function (e) { showToast(e.message, 'error'); });
-        }
-      } else if (target === 'cicilan') {
-        navigateTo('cicilan');
-        openCicilanModal({ defaultTotal: nominal });
-      }
-    }
-
-    // Dukungan Keyboard di Laptop untuk halaman Kalkulator
-    document.addEventListener('keydown', function (e) {
-      if (APP.currentRoute !== 'kalkulator') return;
-      if (document.getElementById('modalBackdrop').classList.contains('open')) return;
-      if (e.key >= '0' && e.key <= '9') { e.preventDefault(); calcDigit(e.key); }
-      else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') { e.preventDefault(); calcOp(e.key); }
-      else if (e.key === '%') { e.preventDefault(); calcPercent(); }
-      else if (e.key === '.' || e.key === ',') { e.preventDefault(); calcDot(); }
-      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEquals(); }
-      else if (e.key === 'Backspace') { e.preventDefault(); calcBackspace(); }
-      else if (e.key === 'Escape') { e.preventDefault(); calcClear(); }
-    });
-
-    /* =========================================================================
-     * HALAMAN 4: TABUNGAN & DANA DARURAT
-     * ========================================================================= */
-    function loadTabungan(force) {
-      if (!force && APP.cache.tabungan) {
-        renderTabungan(APP.cache.tabungan);
-        return;
-      }
-      document.getElementById('tabunganContent').innerHTML =
-        '<div class="grid-2 section-gap"><div class="skeleton" style="height:96px;"></div><div class="skeleton" style="height:96px;"></div></div>' +
-        '<div class="cards-grid"><div class="skeleton" style="height:210px;"></div><div class="skeleton" style="height:210px;"></div></div>';
-
-      setRefreshSpinning(true);
-      runServer('getTabunganList')
-        .then(function (data) {
-          APP.cache.tabungan = data;
-          renderTabungan(data);
-        })
-        .catch(function (err) {
-          document.getElementById('tabunganContent').innerHTML =
-            '<div class="empty-state"><strong>Gagal memuat Tabungan</strong><p>' + esc(err.message) + '</p></div>';
-          showToast(err.message, 'error');
-        })
-        .then(function () {
-          setRefreshSpinning(false);
-        });
-    }
-
-    function renderTabungan(data) {
-      var s = data.summary || { totalTarget: 0, totalTerkumpul: 0, progressPersen: 0, tabunganTerkumpul: 0, daruratTerkumpul: 0 };
-      var items = data.items || [];
-
-      var summaryHtml =
-        '<div class="grid-3 section-gap">' +
-          '<div class="metric-card">' +
-            '<span class="metric-label">Total Terkumpul</span>' +
-            '<span class="metric-val tabular" style="color:var(--purple-400);">' + esc(formatRp(s.totalTerkumpul)) + '</span>' +
-            '<span class="metric-sub">' + s.progressPersen + '% dari ' + esc(formatRp(s.totalTarget)) + '</span>' +
-          '</div>' +
-          '<div class="metric-card">' +
-            '<span class="metric-label">Dana Darurat</span>' +
-            '<span class="metric-val tabular" style="color:var(--green);">' + esc(formatRp(s.daruratTerkumpul)) + '</span>' +
-            '<span class="metric-sub">Target ' + esc(formatRp(s.daruratTarget)) + '</span>' +
-          '</div>' +
-          '<div class="metric-card">' +
-            '<span class="metric-label">Saldo Utama</span>' +
-            '<span class="metric-val tabular">' + esc(formatRp(data.saldoUtama)) + '</span>' +
-            '<span class="metric-sub">Siap disetor</span>' +
-          '</div>' +
-        '</div>';
-
-      if (items.length === 0) {
-        document.getElementById('tabunganContent').innerHTML = summaryHtml +
-          '<div class="empty-state"><strong>Belum ada target Tabungan / Dana Darurat</strong><p>Klik tombol "Buat Target" di kanan atas untuk mulai menabung terarah.</p></div>';
-        return;
-      }
-
-      var cards = '<div class="cards-grid">';
-      for (var i = 0; i < items.length; i++) {
-        var tb = items[i];
-        var isDarurat = tb.jenis === 'Dana Darurat';
-        var isDone = tb.progressPersen >= 100;
-        cards += '<div class="entity-card' + (isDone ? ' lunas' : '') + '">' +
-          '<div class="entity-head">' +
-            '<div style="display:flex;align-items:center;gap:11px;min-width:0;">' +
-              '<span class="squircle-badge' + (isDarurat ? ' darurat' : '') + '">' + svgIcon(isDarurat ? 'shield' : 'piggy', 19) + '</span>' +
-              '<div style="min-width:0;">' +
-                '<div style="font-size:15px;font-weight:800;word-break:break-word;">' + esc(tb.nama) + '</div>' +
-                '<div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">' +
-                  '<span class="badge ' + (isDarurat ? 'badge-red' : 'badge-purple') + '">' + esc(tb.jenis) + '</span>' +
-                  (isDone ? '<span class="badge badge-green">TERCAPAI</span>' : '') +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="row-actions">' +
-              '<button class="mini-icon-btn" type="button" title="Edit Target" onclick="openEditTabunganById(\'' + esc(tb.id) + '\')">' + svgIcon('edit', 14) + '</button>' +
-              '<button class="mini-icon-btn del" type="button" title="Hapus Target" onclick="confirmDeleteTabunganById(\'' + esc(tb.id) + '\')">' + svgIcon('trash', 14) + '</button>' +
-            '</div>' +
-          '</div>' +
-
-          '<div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;">' +
-              '<span style="font-size:12px;color:var(--text-secondary);">Progres Otomatis</span>' +
-              '<strong class="tabular" style="font-size:15px;color:' + (isDone ? 'var(--green)' : 'var(--purple-400)') + ';">' + tb.progressPersen + '%</strong>' +
-            '</div>' +
-            '<div class="progress-track" style="height:9px;"><div class="progress-fill' + (isDone ? ' done' : '') + '" style="width:' + tb.progressPersen + '%"></div></div>' +
-          '</div>' +
-
-          '<div class="entity-stats">' +
-            '<div><div class="stat-k">Terkumpul</div><div class="stat-v tabular" style="color:var(--green);">' + esc(formatRp(tb.terkumpul)) + '</div></div>' +
-            '<div><div class="stat-k">Target</div><div class="stat-v tabular">' + esc(formatRp(tb.target)) + '</div></div>' +
-            '<div><div class="stat-k">Sisa Target</div><div class="stat-v tabular">' + esc(formatRp(tb.sisaTarget)) + '</div></div>' +
-            '<div><div class="stat-k">Kode</div><div class="stat-v tabular" style="color:var(--text-secondary);">' + esc(tb.id) + '</div></div>' +
-          '</div>' +
-
-          (tb.catatan ? '<div style="font-size:12px;color:var(--text-secondary);">' + esc(tb.catatan) + '</div>' : '') +
-
-          '<div class="entity-actions">' +
-            '<button class="btn btn-primary btn-sm" type="button" onclick="openMutasiTabunganModal(\'' + esc(tb.id) + '\', \'SETOR\')">+ Setor Dana</button>' +
-            '<button class="btn btn-secondary btn-sm" type="button" ' + (tb.terkumpul <= 0 ? 'disabled style="opacity:0.45;"' : '') + ' onclick="openMutasiTabunganModal(\'' + esc(tb.id) + '\', \'TARIK\')">Tarik Dana</button>' +
-          '</div>' +
-        '</div>';
-      }
-      cards += '</div>';
-
-      document.getElementById('tabunganContent').innerHTML = summaryHtml + cards;
-    }
-
-    function openEditTabunganById(id) {
-      var list = (APP.cache.tabungan && APP.cache.tabungan.items) ? APP.cache.tabungan.items : [];
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-          openTabunganModal({ mode: 'edit', item: list[i] });
-          return;
-        }
-      }
-    }
-
-    function openTabunganModal(opts) {
-      var cfg = opts || {};
-      var isEdit = cfg.mode === 'edit' && cfg.item;
-      var item = isEdit ? cfg.item : {
-        id: (APP.cache.tabungan && APP.cache.tabungan.nextId) ? APP.cache.tabungan.nextId : 'TAB-AUTO',
-        nama: '',
-        jenis: 'Tabungan',
-        target: cfg.defaultTarget || '',
-        catatan: ''
-      };
-
-      var html =
-        '<div class="modal-head">' +
-          '<h2 class="modal-title">' + (isEdit ? 'Edit Target' : 'Buat Target Tabungan') + '</h2>' +
-          '<button class="icon-btn" type="button" onclick="closeModal()">' + svgIcon('close', 17) + '</button>' +
-        '</div>' +
-        '<form class="form-stack" onsubmit="submitTabunganForm(event)">' +
-          '<input type="hidden" id="tabMode" value="' + (isEdit ? 'edit' : 'create') + '">' +
-          '<div class="field">' +
-            '<label>ID Target (Otomatis)</label>' +
-            '<input class="input tabular" id="tabId" value="' + esc(item.id) + '" readonly>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Jenis</label>' +
-            '<input type="hidden" id="tabJenis" value="' + esc(item.jenis) + '">' +
-            '<div class="seg-toggle">' +
-              '<button type="button" id="segTab" class="seg-btn' + (item.jenis === 'Tabungan' ? ' active purple' : '') + '" onclick="setTabJenis(\'Tabungan\')">Tabungan</button>' +
-              '<button type="button" id="segDarurat" class="seg-btn' + (item.jenis === 'Dana Darurat' ? ' active purple' : '') + '" onclick="setTabJenis(\'Dana Darurat\')">Dana Darurat</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Nama Target</label>' +
-            '<input class="input" id="tabNama" placeholder="Contoh: Dana Darurat 6 Bulan" value="' + esc(item.nama) + '" required>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Nominal Target (Rp)</label>' +
-            '<input class="input tabular" type="number" id="tabTarget" min="1" step="1" placeholder="Contoh: 15000000" value="' + esc(item.target) + '" required>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Catatan (Opsional)</label>' +
-            '<textarea class="textarea" id="tabCatatan" rows="2" placeholder="Tujuan menabung...">' + esc(item.catatan) + '</textarea>' +
-          '</div>' +
-          '<div style="display:flex;gap:10px;margin-top:4px;">' +
-            '<button class="btn btn-secondary" type="button" style="flex:1;" onclick="closeModal()">Batal</button>' +
-            '<button class="btn btn-primary" type="submit" id="btnSubmitTab" style="flex:1.5;">' + (isEdit ? 'Simpan Perubahan' : 'Buat Target') + '</button>' +
-          '</div>' +
-        '</form>';
-
-      openModal(html);
-
-      if (!isEdit) {
-        runServer('getNextEntityId', 'TABUNGAN').then(function (r) {
-          var idInput = document.getElementById('tabId');
-          if (idInput && r && r.nextId) idInput.value = r.nextId;
-        }).catch(function () {});
-      }
-    }
-
-    function setTabJenis(jenis) {
-      document.getElementById('tabJenis').value = jenis;
-      document.getElementById('segTab').className = 'seg-btn' + (jenis === 'Tabungan' ? ' active purple' : '');
-      document.getElementById('segDarurat').className = 'seg-btn' + (jenis === 'Dana Darurat' ? ' active purple' : '');
-    }
-
-    function submitTabunganForm(ev) {
-      ev.preventDefault();
-      var btn = document.getElementById('btnSubmitTab');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      var payload = {
-        mode: document.getElementById('tabMode').value,
-        id: document.getElementById('tabId').value,
-        jenis: document.getElementById('tabJenis').value,
-        nama: document.getElementById('tabNama').value,
-        target: Number(document.getElementById('tabTarget').value),
-        catatan: document.getElementById('tabCatatan').value
-      };
-
-      runServer('saveTabungan', payload)
-        .then(function (res) {
-          closeModal();
-          showToast(res.message, 'success');
-          invalidateCaches(['beranda', 'tabungan']);
-          loadTabungan(true);
-        })
-        .catch(function (err) {
-          showToast(err.message, 'error');
-          btn.disabled = false;
-          btn.textContent = payload.mode === 'edit' ? 'Simpan Perubahan' : 'Buat Target';
-        });
-    }
-
-    function openMutasiTabunganModal(tabId, tipe, defaultNominal) {
-      var list = (APP.cache.tabungan && APP.cache.tabungan.items) ? APP.cache.tabungan.items : [];
-      var optionsHtml = '';
-      var selectedItem = null;
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === tabId) selectedItem = list[i];
-        optionsHtml += '<option value="' + esc(list[i].id) + '"' + (list[i].id === tabId ? ' selected' : '') + '>' +
-          esc(list[i].nama) + ' (' + esc(formatRp(list[i].terkumpul)) + ' / ' + esc(formatRp(list[i].target)) + ')</option>';
-      }
-      var isSetor = tipe === 'SETOR';
-      var saldoNow = (APP.cache.tabungan && typeof APP.cache.tabungan.saldoUtama === 'number') ? APP.cache.tabungan.saldoUtama : 0;
-
-      var html =
-        '<div class="modal-head">' +
-          '<h2 class="modal-title">' + (isSetor ? 'Setor Dana ke Target' : 'Tarik Dana dari Target') + '</h2>' +
-          '<button class="icon-btn" type="button" onclick="closeModal()">' + svgIcon('close', 17) + '</button>' +
-        '</div>' +
-        '<form class="form-stack" onsubmit="submitMutasiTabungan(event)">' +
-          '<input type="hidden" id="mutTipe" value="' + esc(tipe) + '">' +
-          '<div class="preview-box">' +
-            '<span style="font-size:12px;color:var(--text-secondary);">' + (isSetor ? 'Saldo Utama Saat Ini' : 'Dana Terkumpul') + '</span>' +
-            '<strong class="tabular" style="font-size:15px;">' + esc(formatRp(isSetor ? saldoNow : (selectedItem ? selectedItem.terkumpul : 0))) + '</strong>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Pilih Target</label>' +
-            '<select class="select" id="mutTabId" required>' + optionsHtml + '</select>' +
-          '</div>' +
-          '<div class="form-row-2">' +
-            '<div class="field">' +
-              '<label>Nominal (Rp)</label>' +
-              '<input class="input tabular" type="number" id="mutNominal" min="1" step="1" value="' + esc(defaultNominal || '') + '" placeholder="Contoh: 500000" required>' +
-            '</div>' +
-            '<div class="field">' +
-              '<label>Tanggal</label>' +
-              '<input class="input" type="date" id="mutTanggal" value="' + esc(getTodayIso()) + '" required>' +
-            '</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Catatan (Opsional)</label>' +
-            '<input class="input" id="mutCatatan" placeholder="' + (isSetor ? 'Sisihkan dari gaji' : 'Kebutuhan mendadak') + '">' +
-          '</div>' +
-          '<div style="font-size:12px;color:var(--text-secondary);">' +
-            (isSetor
-              ? 'Otomatis dicatat sebagai <strong>Pengeluaran</strong> dan memotong Saldo Utama Anda.'
-              : 'Otomatis dicatat sebagai <strong>Pemasukan (Tarik Tabungan)</strong> dan menambah Saldo Utama Anda.') +
-          '</div>' +
-          '<div style="display:flex;gap:10px;margin-top:4px;">' +
-            '<button class="btn btn-secondary" type="button" style="flex:1;" onclick="closeModal()">Batal</button>' +
-            '<button class="btn btn-primary" type="submit" id="btnSubmitMut" style="flex:1.5;">' + (isSetor ? 'Konfirmasi Setor' : 'Konfirmasi Tarik') + '</button>' +
-          '</div>' +
-        '</form>';
-
-      openModal(html);
-    }
-
-    function submitMutasiTabungan(ev) {
-      ev.preventDefault();
-      var btn = document.getElementById('btnSubmitMut');
-      btn.disabled = true;
-      btn.textContent = 'Memproses...';
-
-      var payload = {
-        tabunganId: document.getElementById('mutTabId').value,
-        tipe: document.getElementById('mutTipe').value,
-        nominal: Number(document.getElementById('mutNominal').value),
-        tanggal: document.getElementById('mutTanggal').value,
-        catatan: document.getElementById('mutCatatan').value
-      };
-
-      runServer('mutasiTabungan', payload)
-        .then(function (res) {
-          closeModal();
-          showToast(res.message, 'success');
-          invalidateCaches(['beranda', 'transaksi', 'tabungan']);
-          loadTabungan(true);
-        })
-        .catch(function (err) {
-          showToast(err.message, 'error');
-          btn.disabled = false;
-          btn.textContent = payload.tipe === 'SETOR' ? 'Konfirmasi Setor' : 'Konfirmasi Tarik';
-        });
-    }
-
-    function confirmDeleteTabunganById(id) {
-      var list = (APP.cache.tabungan && APP.cache.tabungan.items) ? APP.cache.tabungan.items : [];
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-          confirmDeleteTabungan(list[i].id, list[i].nama);
-          return;
-        }
-      }
-    }
-
-    function confirmDeleteTabungan(id, nama) {
-      openConfirmModal(
-        'Hapus Target Tabungan?',
-        '<p style="color:var(--text-secondary);font-size:13.5px;">Target <strong>' + esc(nama) + '</strong> akan dihapus dari daftar target. Riwayat transaksi sebelumnya tetap aman di halaman Transaksi.</p>',
-        'Ya, Hapus',
-        'btn-danger',
-        function () {
-          return runServer('deleteTabungan', id).then(function (res) {
-            showToast(res.message, 'success');
-            invalidateCaches(['beranda', 'tabungan']);
-            loadTabungan(true);
-          });
-        }
-      );
-    }
-
-    /* =========================================================================
-     * HALAMAN 5: CICILAN
-     * ========================================================================= */
-    function loadCicilan(force) {
-      if (!force && APP.cache.cicilan) {
-        renderCicilan(APP.cache.cicilan);
-        return;
-      }
-      document.getElementById('cicilanContent').innerHTML =
-        '<div class="grid-3 section-gap"><div class="skeleton" style="height:86px;"></div><div class="skeleton" style="height:86px;"></div><div class="skeleton" style="height:86px;"></div></div>' +
-        '<div class="cards-grid"><div class="skeleton" style="height:240px;"></div><div class="skeleton" style="height:240px;"></div></div>';
-
-      setRefreshSpinning(true);
-      runServer('getCicilanList')
-        .then(function (data) {
-          APP.cache.cicilan = data;
-          renderCicilan(data);
-        })
-        .catch(function (err) {
-          document.getElementById('cicilanContent').innerHTML =
-            '<div class="empty-state"><strong>Gagal memuat Cicilan</strong><p>' + esc(err.message) + '</p></div>';
-          showToast(err.message, 'error');
-        })
-        .then(function () {
-          setRefreshSpinning(false);
-        });
-    }
-
-    function renderCicilan(data) {
-      var s = data.summary || { totalSisaKewajiban: 0, jumlahAktif: 0, jumlahLunas: 0 };
-      var items = data.items || [];
-
-      var summaryHtml =
-        '<div class="grid-3 section-gap">' +
-          '<div class="metric-card">' +
-            '<span class="metric-label">Sisa Kewajiban</span>' +
-            '<span class="metric-val tabular" style="color:var(--red);">' + esc(formatRp(s.totalSisaKewajiban)) + '</span>' +
-            '<span class="metric-sub">' + s.jumlahAktif + ' cicilan aktif</span>' +
-          '</div>' +
-          '<div class="metric-card">' +
-            '<span class="metric-label">Status Lunas</span>' +
-            '<span class="metric-val tabular" style="color:var(--green);">' + s.jumlahLunas + '</span>' +
-            '<span class="metric-sub">Sudah selesai</span>' +
-          '</div>' +
-          '<div class="metric-card">' +
-            '<span class="metric-label">Saldo Utama</span>' +
-            '<span class="metric-val tabular">' + esc(formatRp(data.saldoUtama)) + '</span>' +
-            '<span class="metric-sub">Tersedia bayar</span>' +
-          '</div>' +
-        '</div>';
-
-      if (items.length === 0) {
-        document.getElementById('cicilanContent').innerHTML = summaryHtml +
-          '<div class="empty-state"><strong>Belum ada data cicilan</strong><p>Klik tombol "Tambah Cicilan" untuk mencatat angsuran dan memantau jatuh tempo.</p></div>';
-        return;
-      }
-
-      var cards = '<div class="cards-grid">';
-      for (var i = 0; i < items.length; i++) {
-        var ci = items[i];
-        var isLunas = ci.status === 'LUNAS';
-        var dueInfo = isLunas
-          ? '<span class="badge badge-green">' + svgIcon('check', 12) + ' LUNAS</span>'
-          : (ci.hariLagi < 0
-              ? '<span class="badge badge-red">Telat ' + Math.abs(ci.hariLagi) + ' hari</span>'
-              : (ci.hariLagi <= 7
-                  ? '<span class="badge badge-amber">Jatuh tempo ' + ci.hariLagi + ' hr lagi</span>'
-                  : '<span class="badge badge-purple">AKTIF</span>'));
-
-        cards += '<div class="entity-card' + (isLunas ? ' lunas' : '') + '">' +
-          '<div class="entity-head">' +
-            '<div style="min-width:0;">' +
-              '<div style="font-size:15.5px;font-weight:800;word-break:break-word;">' + esc(ci.nama) + '</div>' +
-              '<div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">' +
-                dueInfo +
-                '<span style="font-size:11.5px;color:var(--text-muted);" class="tabular">' + esc(ci.id) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="row-actions">' +
-              '<button class="mini-icon-btn" type="button" title="Edit Cicilan" onclick="openEditCicilanById(\'' + esc(ci.id) + '\')">' + svgIcon('edit', 14) + '</button>' +
-              '<button class="mini-icon-btn del" type="button" title="Hapus Cicilan" onclick="confirmDeleteCicilanById(\'' + esc(ci.id) + '\')">' + svgIcon('trash', 14) + '</button>' +
-            '</div>' +
-          '</div>' +
-
-          '<div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;">' +
-              '<span style="font-size:12px;color:var(--text-secondary);">Dibayar <strong>' + ci.terbayarBulan + 'x</strong> · Tenor ' + ci.tenor + ' bln</span>' +
-              '<strong class="tabular" style="font-size:15px;color:' + (isLunas ? 'var(--green)' : 'var(--purple-400)') + ';">' + ci.progressPersen + '%</strong>' +
-            '</div>' +
-            '<div class="progress-track" style="height:9px;"><div class="progress-fill' + (isLunas ? ' done' : '') + '" style="width:' + ci.progressPersen + '%"></div></div>' +
-          '</div>' +
-
-          '<div class="entity-stats">' +
-            '<div><div class="stat-k">Total Harga</div><div class="stat-v tabular">' + esc(formatRp(ci.totalHarga)) + '</div></div>' +
-            '<div><div class="stat-k">Uang Muka (DP)</div><div class="stat-v tabular">' + esc(formatRp(ci.dp)) + '</div></div>' +
-            '<div><div class="stat-k">Cicilan / Bulan</div><div class="stat-v tabular" style="color:var(--purple-400);">' + esc(formatRp(ci.cicilanPerBulan)) + '</div></div>' +
-            '<div><div class="stat-k">Jatuh Tempo</div><div class="stat-v">' + (isLunas ? 'Selesai' : esc(formatShortDate(ci.jatuhTempo))) + '</div></div>' +
-            '<div><div class="stat-k">Sudah Dibayar</div><div class="stat-v tabular" style="color:var(--green);">' + esc(formatRp(ci.totalTerbayar)) + '</div></div>' +
-            '<div><div class="stat-k">Sisa Cicilan</div><div class="stat-v tabular" style="color:' + (isLunas ? 'var(--green)' : 'var(--red)') + ';">' + esc(formatRp(ci.sisaBayar)) + '</div></div>' +
-          '</div>' +
-
-          '<div class="entity-actions">' +
-            (isLunas
-              ? '<button class="btn btn-success btn-sm" type="button" disabled style="opacity:0.9;cursor:default;">' + svgIcon('check', 15) + ' Cicilan Sudah LUNAS</button>'
-              : '<button class="btn btn-primary btn-sm" type="button" onclick="confirmBayarCicilanById(\'' + esc(ci.id) + '\')">Bayar Cicilan</button>') +
-          '</div>' +
-        '</div>';
-      }
-      cards += '</div>';
-
-      document.getElementById('cicilanContent').innerHTML = summaryHtml + cards;
-    }
-
-    function openEditCicilanById(id) {
-      var list = (APP.cache.cicilan && APP.cache.cicilan.items) ? APP.cache.cicilan.items : [];
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-          openCicilanModal({ mode: 'edit', item: list[i] });
-          return;
-        }
-      }
-    }
-
-    function openCicilanModal(opts) {
-      var cfg = opts || {};
-      var isEdit = cfg.mode === 'edit' && cfg.item;
-      var item = isEdit ? cfg.item : {
-        id: (APP.cache.cicilan && APP.cache.cicilan.nextId) ? APP.cache.cicilan.nextId : 'CIC-AUTO',
-        nama: '',
-        totalHarga: cfg.defaultTotal || '',
-        dp: 0,
-        tenor: 12,
-        jatuhTempo: getTodayIso()
-      };
-
-      var html =
-        '<div class="modal-head">' +
-          '<h2 class="modal-title">' + (isEdit ? 'Edit Cicilan' : 'Tambah Cicilan Baru') + '</h2>' +
-          '<button class="icon-btn" type="button" onclick="closeModal()">' + svgIcon('close', 17) + '</button>' +
-        '</div>' +
-        '<form class="form-stack" onsubmit="submitCicilanForm(event)">' +
-          '<input type="hidden" id="cicMode" value="' + (isEdit ? 'edit' : 'create') + '">' +
-          '<div class="form-row-2">' +
-            '<div class="field">' +
-              '<label>ID Otomatis</label>' +
-              '<input class="input tabular" id="cicId" value="' + esc(item.id) + '" readonly>' +
-            '</div>' +
-            '<div class="field">' +
-              '<label>Jatuh Tempo</label>' +
-              '<input class="input" type="date" id="cicJatuhTempo" value="' + esc(item.jatuhTempo) + '" required>' +
-            '</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Nama Cicilan</label>' +
-            '<input class="input" id="cicNama" placeholder="Contoh: Cicilan Motor / KPR / Laptop" value="' + esc(item.nama) + '" required>' +
-          '</div>' +
-          '<div class="form-row-2">' +
-            '<div class="field">' +
-              '<label>Total Harga (Rp)</label>' +
-              '<input class="input tabular" type="number" id="cicTotal" min="1" step="1" value="' + esc(item.totalHarga) + '" oninput="updateCicilanPreview()" required>' +
-            '</div>' +
-            '<div class="field">' +
-              '<label>DP / Uang Muka (Rp)</label>' +
-              '<input class="input tabular" type="number" id="cicDp" min="0" step="1" value="' + esc(item.dp) + '" oninput="updateCicilanPreview()" required>' +
-            '</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>Tenor (Bulan)</label>' +
-            '<input class="input tabular" type="number" id="cicTenor" min="1" max="360" step="1" value="' + esc(item.tenor) + '" oninput="updateCicilanPreview()" required>' +
-          '</div>' +
-          '<div class="preview-box">' +
-            '<div>' +
-              '<div style="font-size:11.5px;color:var(--text-secondary);">Cicilan / Bulan (Otomatis)</div>' +
-              '<div style="font-size:11px;color:var(--text-muted);" id="cicPokokInfo">Pokok: Rp 0</div>' +
-            '</div>' +
-            '<strong class="tabular" id="cicPerBulanPreview" style="font-size:17px;color:var(--purple-400);">Rp 0</strong>' +
-          '</div>' +
-          '<div style="display:flex;gap:10px;margin-top:4px;">' +
-            '<button class="btn btn-secondary" type="button" style="flex:1;" onclick="closeModal()">Batal</button>' +
-            '<button class="btn btn-primary" type="submit" id="btnSubmitCic" style="flex:1.5;">' + (isEdit ? 'Simpan Perubahan' : 'Simpan Cicilan') + '</button>' +
-          '</div>' +
-        '</form>';
-
-      openModal(html);
-      updateCicilanPreview();
-
-      if (!isEdit) {
-        runServer('getNextEntityId', 'CICILAN').then(function (r) {
-          var idInput = document.getElementById('cicId');
-          if (idInput && r && r.nextId) idInput.value = r.nextId;
-        }).catch(function () {});
-      }
-    }
-
-    function updateCicilanPreview() {
-      var total = Number(document.getElementById('cicTotal').value) || 0;
-      var dp = Number(document.getElementById('cicDp').value) || 0;
-      var tenor = Math.max(1, Number(document.getElementById('cicTenor').value) || 1);
-      var pokok = Math.max(0, total - dp);
-      var perBulan = Math.round(pokok / tenor);
-      document.getElementById('cicPokokInfo').textContent = 'Pokok: ' + formatRp(pokok);
-      document.getElementById('cicPerBulanPreview').textContent = formatRp(perBulan) + ' / bln';
-    }
-
-    function submitCicilanForm(ev) {
-      ev.preventDefault();
-      var btn = document.getElementById('btnSubmitCic');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      var payload = {
-        mode: document.getElementById('cicMode').value,
-        id: document.getElementById('cicId').value,
-        nama: document.getElementById('cicNama').value,
-        totalHarga: Number(document.getElementById('cicTotal').value),
-        dp: Number(document.getElementById('cicDp').value),
-        tenor: Number(document.getElementById('cicTenor').value),
-        jatuhTempo: document.getElementById('cicJatuhTempo').value
-      };
-
-      runServer('saveCicilan', payload)
-        .then(function (res) {
-          closeModal();
-          showToast(res.message, 'success');
-          invalidateCaches(['beranda', 'cicilan']);
-          loadCicilan(true);
-        })
-        .catch(function (err) {
-          showToast(err.message, 'error');
-          btn.disabled = false;
-          btn.textContent = payload.mode === 'edit' ? 'Simpan Perubahan' : 'Simpan Cicilan';
-        });
-    }
-
-    function findCicilanById(id) {
-      var sources = [];
-      if (APP.cache.cicilan && APP.cache.cicilan.items) sources = sources.concat(APP.cache.cicilan.items);
-      if (APP.cache.beranda && APP.cache.beranda.cicilanSummary && APP.cache.beranda.cicilanSummary.jatuhTempoItems) {
-        sources = sources.concat(APP.cache.beranda.cicilanSummary.jatuhTempoItems);
-      }
-      for (var i = 0; i < sources.length; i++) {
-        if (sources[i].id === id) return sources[i];
-      }
-      return null;
-    }
-
-    var ACTIVE_BAYAR_CICILAN = null;
-
-    function confirmBayarCicilanById(id) {
-      var ci = findCicilanById(id);
-      if (!ci) return;
-      openBayarCicilanModal(ci);
-    }
-
-    function confirmDeleteCicilanById(id) {
-      var ci = findCicilanById(id);
-      if (!ci) return;
-      confirmDeleteCicilan(ci.id, ci.nama);
-    }
-
-    function openBayarCicilanModal(ci) {
-      ACTIVE_BAYAR_CICILAN = ci;
-      var normalNominal = Math.min(ci.cicilanPerBulan, ci.sisaBayar);
-      var saldoNow = 0;
-      if (APP.cache.cicilan && typeof APP.cache.cicilan.saldoUtama === 'number') {
-        saldoNow = APP.cache.cicilan.saldoUtama;
-      } else if (APP.cache.beranda && typeof APP.cache.beranda.saldo === 'number') {
-        saldoNow = APP.cache.beranda.saldo;
-      }
-
-      var html =
-        '<div class="modal-head">' +
-          '<h2 class="modal-title">Bayar Cicilan</h2>' +
-          '<button class="icon-btn" type="button" onclick="closeModal()">' + svgIcon('close', 17) + '</button>' +
-        '</div>' +
-        '<form class="form-stack" onsubmit="submitBayarCicilanForm(event)">' +
-          '<div class="entity-stats">' +
-            '<div><div class="stat-k">Cicilan</div><div class="stat-v">' + esc(ci.nama) + '</div></div>' +
-            '<div><div class="stat-k">Saldo Utama</div><div class="stat-v tabular">' + esc(formatRp(saldoNow)) + '</div></div>' +
-            '<div><div class="stat-k">Sisa Kewajiban</div><div class="stat-v tabular" style="color:var(--red);">' + esc(formatRp(ci.sisaBayar)) + '</div></div>' +
-            '<div><div class="stat-k">Angsuran Normal</div><div class="stat-v tabular" style="color:var(--purple-400);">' + esc(formatRp(normalNominal)) + '</div></div>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label>Pilih Nominal Pembayaran</label>' +
-            '<div class="preset-grid">' +
-              '<button type="button" id="presetNormal" class="preset-btn active" onclick="selectBayarPreset(\'normal\')">' +
-                '<span class="preset-title">1x Angsuran</span>' +
-                '<span class="preset-sub tabular">' + esc(formatRp(normalNominal)) + '</span>' +
-              '</button>' +
-              '<button type="button" id="presetLunas" class="preset-btn" onclick="selectBayarPreset(\'lunas\')">' +
-                '<span class="preset-title">Lunasi Sisa</span>' +
-                '<span class="preset-sub tabular">' + esc(formatRp(ci.sisaBayar)) + '</span>' +
-              '</button>' +
-              '<button type="button" id="presetBebas" class="preset-btn" onclick="selectBayarPreset(\'bebas\')">' +
-                '<span class="preset-title">Nominal Bebas</span>' +
-                '<span class="preset-sub">Ketik sendiri</span>' +
-              '</button>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="form-row-2">' +
-            '<div class="field">' +
-              '<label>Nominal Bayar (Rp)</label>' +
-              '<input class="input tabular" type="number" id="bayarNominal" min="1" max="' + ci.sisaBayar + '" step="1" value="' + normalNominal + '" oninput="onBayarNominalInput()" required>' +
-            '</div>' +
-            '<div class="field">' +
-              '<label>Tanggal Bayar</label>' +
-              '<input class="input" type="date" id="bayarTanggal" value="' + esc(getTodayIso()) + '" required>' +
-            '</div>' +
-          '</div>' +
-
-          '<label class="check-row" id="bayarDueCheckRow">' +
-            '<input type="checkbox" id="bayarMajukanDue" checked>' +
-            '<span>Majukan tanggal jatuh tempo +1 bulan (saat ini: <strong>' + esc(formatShortDate(ci.jatuhTempo)) + '</strong>)</span>' +
-          '</label>' +
-
-          '<div class="preview-box">' +
-            '<div>' +
-              '<div style="font-size:11.5px;color:var(--text-secondary);">Sisa Setelah Bayar</div>' +
-              '<div class="tabular" id="bayarSisaPreview" style="font-size:14px;font-weight:800;margin-top:2px;">Rp 0</div>' +
-            '</div>' +
-            '<div style="text-align:right;">' +
-              '<div style="font-size:11.5px;color:var(--text-secondary);">Progres Baru</div>' +
-              '<strong class="tabular" id="bayarProgPreview" style="font-size:16px;color:var(--purple-400);">0%</strong>' +
-            '</div>' +
-          '</div>' +
-
-          '<div style="font-size:12px;color:var(--text-secondary);">Otomatis masuk ke <strong>Pengeluaran (Cicilan)</strong> &amp; memotong <strong>Saldo Utama</strong>.</div>' +
-
-          '<div style="display:flex;gap:10px;margin-top:2px;">' +
-            '<button class="btn btn-secondary" type="button" style="flex:1;" onclick="closeModal()">Batal</button>' +
-            '<button class="btn btn-primary" type="submit" id="btnSubmitBayarCic" style="flex:1.5;">Bayar Sekarang</button>' +
-          '</div>' +
-        '</form>';
-
-      openModal(html);
-      updateBayarPreview();
-    }
-
-    function setBayarPresetActive(mode) {
-      var ids = ['presetNormal', 'presetLunas', 'presetBebas'];
-      var map = { normal: 'presetNormal', lunas: 'presetLunas', bebas: 'presetBebas' };
-      for (var i = 0; i < ids.length; i++) {
-        var el = document.getElementById(ids[i]);
-        if (el) el.className = 'preset-btn' + (ids[i] === map[mode] ? ' active' : '');
-      }
-    }
-
-    function selectBayarPreset(mode) {
-      var ci = ACTIVE_BAYAR_CICILAN;
-      if (!ci) return;
-      var input = document.getElementById('bayarNominal');
-      var chk = document.getElementById('bayarMajukanDue');
-      var normalNominal = Math.min(ci.cicilanPerBulan, ci.sisaBayar);
-
-      setBayarPresetActive(mode);
-      if (mode === 'normal') {
-        input.value = normalNominal;
-        chk.checked = true;
-      } else if (mode === 'lunas') {
-        input.value = ci.sisaBayar;
-        chk.checked = false;
-      } else {
-        input.value = '';
-        chk.checked = false;
-        input.focus();
-      }
-      updateBayarPreview();
-    }
-
-    function onBayarNominalInput() {
-      var ci = ACTIVE_BAYAR_CICILAN;
-      if (!ci) return;
-      var val = Math.round(Number(document.getElementById('bayarNominal').value) || 0);
-      var normalNominal = Math.min(ci.cicilanPerBulan, ci.sisaBayar);
-      var chk = document.getElementById('bayarMajukanDue');
-
-      if (val === ci.sisaBayar) {
-        setBayarPresetActive('lunas');
-        chk.checked = false;
-      } else if (val === normalNominal) {
-        setBayarPresetActive('normal');
-        chk.checked = true;
-      } else {
-        setBayarPresetActive('bebas');
-        chk.checked = val >= normalNominal;
-      }
-      updateBayarPreview();
-    }
-
-    function updateBayarPreview() {
-      var ci = ACTIVE_BAYAR_CICILAN;
-      if (!ci) return;
-      var val = Math.round(Number(document.getElementById('bayarNominal').value) || 0);
-      var sisaEl = document.getElementById('bayarSisaPreview');
-      var progEl = document.getElementById('bayarProgPreview');
-      var dueRow = document.getElementById('bayarDueCheckRow');
-
-      if (val > ci.sisaBayar) {
-        sisaEl.textContent = 'Melebihi sisa cicilan!';
-        sisaEl.style.color = 'var(--red)';
-        progEl.textContent = 'Maks ' + formatRp(ci.sisaBayar);
-        progEl.style.color = 'var(--red)';
-        if (dueRow) dueRow.style.display = 'flex';
-        return;
-      }
-
-      var sisaBaru = Math.max(0, ci.sisaBayar - Math.max(0, val));
-      var totalTerbayarBaru = ci.totalTerbayar + Math.max(0, val);
-      var progBaru = ci.pokokPinjaman > 0 ? Math.min(100, Math.round((totalTerbayarBaru / ci.pokokPinjaman) * 100)) : 100;
-      var jadiLunas = val > 0 && sisaBaru === 0;
-
-      sisaEl.textContent = jadiLunas ? 'Rp 0 (LUNAS)' : formatRp(sisaBaru);
-      sisaEl.style.color = jadiLunas ? 'var(--green)' : '#FFFFFF';
-      progEl.textContent = jadiLunas ? '100% LUNAS' : (progBaru + '%');
-      progEl.style.color = jadiLunas ? 'var(--green)' : 'var(--purple-400)';
-      if (dueRow) dueRow.style.display = jadiLunas ? 'none' : 'flex';
-    }
-
-    function submitBayarCicilanForm(ev) {
-      ev.preventDefault();
-      var ci = ACTIVE_BAYAR_CICILAN;
-      if (!ci) return;
-
-      var nominal = Math.round(Number(document.getElementById('bayarNominal').value) || 0);
-      var tanggalBayar = document.getElementById('bayarTanggal').value || getTodayIso();
-      var majukan = Boolean(document.getElementById('bayarMajukanDue').checked);
-
-      if (nominal <= 0) {
-        showToast('Nominal pembayaran harus lebih dari Rp 0.', 'error');
-        return;
-      }
-      if (nominal > ci.sisaBayar) {
-        showToast('Nominal melebihi sisa cicilan (' + formatRp(ci.sisaBayar) + ').', 'error');
-        return;
-      }
-
-      var btn = document.getElementById('btnSubmitBayarCic');
-      btn.disabled = true;
-      btn.textContent = 'Memproses...';
-
-      runServer('bayarCicilan', {
-        cicilanId: ci.id,
-        nominalBayar: nominal,
-        tanggalBayar: tanggalBayar,
-        majukanJatuhTempo: majukan
-      })
-        .then(function (res) {
-          closeModal();
-          showToast(res.message, 'success');
-          invalidateCaches(['beranda', 'transaksi', 'cicilan', 'tabungan']);
-          navigateTo(APP.currentRoute, { force: true });
-        })
-        .catch(function (err) {
-          showToast(err.message, 'error');
-          btn.disabled = false;
-          btn.textContent = 'Bayar Sekarang';
-        });
-    }
-
-    function confirmDeleteCicilan(id, nama) {
-      openConfirmModal(
-        'Hapus Cicilan?',
-        '<p style="color:var(--text-secondary);font-size:13.5px;">Cicilan <strong>' + esc(nama) + '</strong> akan dihapus. Transaksi pengeluaran yang sudah pernah dibayar sebelumnya tetap tersimpan di Riwayat Transaksi.</p>',
-        'Ya, Hapus',
-        'btn-danger',
-        function () {
-          return runServer('deleteCicilan', id).then(function (res) {
-            showToast(res.message, 'success');
-            invalidateCaches(['beranda', 'cicilan']);
-            loadCicilan(true);
-          });
-        }
-      );
-    }
-
-    /* =========================================================================
-     * MODAL ENGINE (CUSTOM, ACCESSIBLE, ZERO NATIVE ALERT/CONFIRM)
-     * ========================================================================= */
-    function openModal(innerHtml) {
-      document.getElementById('modalBox').innerHTML = innerHtml;
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
-      document.getElementById('modalBox').innerHTML = '';
-    }
-
-    function onBackdropClick(e) {
-      if (e.target && e.target.id === 'modalBackdrop') {
-        closeModal();
-      }
-    }
-
-    var PENDING_CONFIRM_ACTION = null;
-
-    function openConfirmModal(title, bodyHtml, okLabel, okBtnClass, asyncAction) {
-      PENDING_CONFIRM_ACTION = asyncAction;
-      var html =
-        '<div class="modal-head">' +
-          '<h2 class="modal-title">' + esc(title) + '</h2>' +
-          '<button class="icon-btn" type="button" onclick="closeModal()">' + svgIcon('close', 17) + '</button>' +
-        '</div>' +
-        '<div style="margin-bottom:18px;">' + bodyHtml + '</div>' +
-        '<div style="display:flex;gap:10px;">' +
-          '<button class="btn btn-secondary" type="button" style="flex:1;" onclick="closeModal()">Batal</button>' +
-          '<button class="btn ' + (okBtnClass || 'btn-primary') + '" type="button" id="btnConfirmOk" style="flex:1.4;" onclick="executeConfirmAction()">' + esc(okLabel || 'Konfirmasi') + '</button>' +
-        '</div>';
-      openModal(html);
-    }
-
-    function executeConfirmAction() {
-      if (!PENDING_CONFIRM_ACTION) {
-        closeModal();
-        return;
-      }
-      var btn = document.getElementById('btnConfirmOk');
-      btn.disabled = true;
-      btn.textContent = 'Memproses...';
-      var action = PENDING_CONFIRM_ACTION;
-      PENDING_CONFIRM_ACTION = null;
-
-      Promise.resolve(action())
-        .then(function () {
-          closeModal();
-        })
-        .catch(function (err) {
-          showToast(err.message || 'Gagal memproses permintaan.', 'error');
-          closeModal();
-        });
-    }
-
-    /* =========================================================================
-     * BOOTSTRAP APLIKASI
-     * ========================================================================= */
-    window.addEventListener('hashchange', function () {
-      var hashRoute = (window.location.hash || '').replace('#', '');
-      if (hashRoute && hashRoute !== APP.currentRoute) {
-        navigateTo(hashRoute);
-      }
-    });
-
-    (function initApp() {
-      var initialHash = (window.location.hash || '').replace('#', '') || 'beranda';
-      renderNavigations();
-      navigateTo(initialHash, { force: true });
-    })();
-  </script>
+  <!-- MODAL: LIGHTBOX PRATINJAU FOTO / VIDEO & HAPUS -->
+  <div id="lightboxModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close-btn" aria-label="Tutup pratinjau" onclick="closeLightbox()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <div class="lightbox-media-pane" id="lbMediaPane"></div>
+
+      <div class="lightbox-detail-pane">
+        <div class="lb-badges">
+          <span id="lbTypeBadge" class="media-badge">FOTO</span>
+          <span id="lbDateBadge" class="date-badge">2026-12-07</span>
+          <span id="lbAlbumBadge" class="album-badge hidden">Album</span>
+        </div>
+
+        <h3 id="lbTitle" class="lb-title">Judul Momen</h3>
+        <div class="lb-meta-list">
+          <span id="lbLocation">Lokasi</span>
+          <span>•</span>
+          <span id="lbAuthor">Oleh Traveler</span>
+        </div>
+
+        <p id="lbStory" class="lb-story"></p>
+
+        <div class="lb-actions">
+          <button type="button" id="lbFavBtn" class="btn-fav-lg" onclick="toggleFavoriteFromLightbox()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span id="lbFavText">Favorit (0)</span>
+          </button>
+
+          <a id="lbDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Unduh</span>
+          </a>
+        </div>
+
+        <!-- PENGATURAN ALBUM DI LIGHTBOX (KHUSUS PEMILIK / ADMIN) -->
+        <div id="lbAlbumAssignZone" class="lb-album-zone hidden">
+          <label for="lbAlbumSelect">Masukkan / Pindahkan ke Album</label>
+          <div class="lb-album-row">
+            <select id="lbAlbumSelect" class="plain-input plain-select">
+              <option value="">Tanpa Album</option>
+            </select>
+            <button type="button" id="lbSaveAlbumBtn" class="btn-primary-purple btn-sm-pill" onclick="handleLightboxAlbumSave()">Simpan</button>
+          </div>
+        </div>
+
+        <!-- KONFIRMASI HAPUS INLINE (AMAN DI SANDBOX IFRAME) -->
+        <div id="lbDeleteSection" class="lb-delete-zone hidden">
+          <button type="button" id="lbAskDeleteBtn" class="btn-danger-outline" onclick="showDeleteConfirm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            <span>Hapus Momen Ini</span>
+          </button>
+
+          <div id="lbConfirmDeleteBox" class="confirm-delete-box hidden">
+            <span>Yakin ingin menghapus foto/video ini permanen?</span>
+            <div class="confirm-btns">
+              <button type="button" class="btn-ghost-sm" onclick="cancelDeleteConfirm()">Batal</button>
+              <button type="button" id="lbConfirmDeleteBtn" class="btn-danger-solid" onclick="confirmDeletePost()">Ya, Hapus</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUAT ALBUM BARU -->
+  <div id="albumModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="albumModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="albumModalTitle">Buat Album Perjalanan</h3>
+          <p>Kumpulkan foto dan video momen dalam satu album rapi</p>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Tutup modal album" onclick="closeAlbumModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="albumForm" class="modal-body" onsubmit="handleCreateAlbumSubmit(event)">
+        <div id="albumAlert" class="alert-box hidden"></div>
+
+        <div class="field-group">
+          <label for="albumNamaInput">Nama Album *</label>
+          <input type="text" id="albumNamaInput" class="plain-input" placeholder="contoh: Liburan Bandung 2026" maxlength="60" required>
+        </div>
+
+        <div class="field-group">
+          <label for="albumDescInput">Deskripsi Singkat</label>
+          <textarea id="albumDescInput" class="plain-textarea" rows="3" placeholder="Cerita singkat tentang kumpulan momen di album ini..." maxlength="200"></textarea>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-ghost-modal" onclick="closeAlbumModal()">Batal</button>
+          <button type="submit" id="albumSubmitBtn" class="btn-primary-purple">Buat Album</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PILIH FOTO / VIDEO DARI GALERI UNTUK DIMASUKKAN KE ALBUM -->
+  <div id="pickMediaModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pickMediaTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="pickMediaTitle">Tambahkan Foto / Video ke Album</h3>
+          <p id="pickMediaSub">Pilih momen milik Anda untuk dimasukkan ke album ini</p>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Tutup modal pilih media" onclick="closePickMediaModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="pickMediaToolbar" class="pick-media-toolbar hidden">
+        <span id="pickSelectedCount" class="pick-count-label">0 momen dipilih</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="pickSelectAllBtn" class="btn-ghost-sm" onclick="toggleSelectAllPickMedia()">Pilih Semua</button>
+        </div>
+      </div>
+
+      <div id="pickMediaBody" class="pick-media-list">
+        <!-- Diisi dinamis -->
+      </div>
+
+      <div id="pickMediaFooter" class="modal-footer-actions hidden" style="margin-top:14px;">
+        <button type="button" class="btn-ghost-modal" onclick="closePickMediaModal()">Batal</button>
+        <button type="button" id="pickBatchSubmitBtn" class="btn-primary-purple" onclick="submitPickMediaBatch()">Masukkan ke Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GALERI ISI ALBUM (TANPA SCROLL KE BAWAH) -->
+  <div id="albumGalleryModal" class="modal-overlay modal-layer-album hidden" role="dialog" aria-modal="true" aria-labelledby="agModalTitle">
+    <div class="modal-card modal-card-album-gallery">
+      <div class="modal-header">
+        <div>
+          <span class="showcase-eyebrow" id="agModalMeta">Album Perjalanan</span>
+          <h3 id="agModalTitle" style="font-size:1.3rem;">Nama Album</h3>
+          <p id="agModalDesc"></p>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Tutup modal galeri album" onclick="closeAlbumGalleryModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ag-toolbar">
+        <div id="agFilterWrap" class="filter-chip-group" role="group" aria-label="Filter isi">
+          <button type="button" class="filter-chip ag-filter-chip active" data-ag-filter="ALL" onclick="setAlbumModalFilter('ALL')">Semua</button>
+          <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="PHOTO" onclick="setAlbumModalFilter('PHOTO')">Foto</button>
+          <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="VIDEO" onclick="setAlbumModalFilter('VIDEO')">Video</button>
+          <button type="button" class="filter-chip ag-filter-chip" data-ag-filter="FAVORITE" onclick="setAlbumModalFilter('FAVORITE')">Favorit</button>
+        </div>
+
+        <div class="ag-actions">
+          <button type="button" id="agUploadBtn" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="agUploadBtnLabel">Upload ke Album</span>
+          </button>
+          <button type="button" id="agPickBtn" class="btn-outline-sm" onclick="openPickMediaModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Pilih dari Galeri</span>
+          </button>
+          <button type="button" id="agDeleteBtn" class="btn-danger-outline hidden" onclick="askDeleteActiveAlbum()">
+            <span>Hapus Album</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="agSearchRow" class="ag-search-row hidden">
+        <input type="text" id="agSearchInput" class="plain-input ag-search-input" placeholder="Cari judul, lokasi, atau cerita..." onkeydown="if(event.key==='Enter'){event.preventDefault(); applyModalSearch();}">
+        <input type="date" id="agDateInput" class="date-input-ctrl" title="Filter tanggal" onchange="applyModalSearch()">
+        <button type="button" class="btn-primary-purple btn-sm-pill" onclick="applyModalSearch()">Cari</button>
+        <button type="button" id="agResetFilterBtn" class="btn-ghost-sm hidden" onclick="resetModalSearch()">Reset</button>
+      </div>
+
+      <div id="agConfirmDeleteBox" class="confirm-delete-box hidden" style="margin-bottom:12px;">
+        <span>Yakin ingin menghapus album ini? Foto &amp; video di dalamnya tetap aman di Galeri utama.</span>
+        <div class="confirm-btns">
+          <button type="button" class="btn-ghost-sm" onclick="cancelDeleteActiveAlbum()">Batal</button>
+          <button type="button" id="agConfirmDeleteBtn" class="btn-danger-solid" onclick="confirmDeleteActiveAlbum()">Ya, Hapus Album</button>
+        </div>
+      </div>
+
+      <div class="ag-scroll-body">
+        <p id="agResultMeta" class="section-subheading" style="margin-bottom:12px;">Memuat isi...</p>
+        <div id="agGalleryGrid" class="gallery-grid ag-grid"></div>
+
+        <div id="agEmptyState" class="empty-state hidden">
+          <div class="empty-icon-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h3 id="agEmptyTitle">Belum ada momen</h3>
+          <p id="agEmptyDesc">Unggah foto atau video baru untuk mengisi bagian ini.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="cta-pill-btn" onclick="openUploadForActiveAlbum()">+ Posting Momen</button>
+            <button type="button" id="agEmptyPickBtn" class="btn-outline-sm" onclick="openPickMediaModal()">Pilih dari Galeri</button>
+          </div>
+        </div>
+
+        <div id="agLoadMoreWrap" class="load-more-wrap hidden">
+          <button type="button" id="agLoadMoreBtn" class="btn-outline-purple" onclick="loadMoreAlbumModalPosts()">Muat Lebih Banyak</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANNER INSTALASI PWA (AUTO-FIT MOBILE, KHUSUS VERCEL) -->
+  <aside id="pwaInstallBanner" class="pwa-install-banner hidden" aria-label="Pasang Aplikasi Our Little World">
+    <div class="pwa-banner-emblem" aria-hidden="true">
+      <svg viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="pwaLogoGrad" x1="0" y1="0" x2="36" y2="36">
+            <stop offset="0%" stop-color="#4C1D95"/>
+            <stop offset="100%" stop-color="#A855F7"/>
+          </linearGradient>
+        </defs>
+        <rect width="36" height="36" rx="10" fill="url(#pwaLogoGrad)"/>
+        <path d="M25.5 13.5A9 9 0 1 0 27 18" stroke="#FAF5FF" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="4.5" stroke="#F5D0FE" stroke-width="1.7"/>
+        <circle cx="25.5" cy="10.5" r="2" fill="#FDF4FF"/>
+      </svg>
+    </div>
+    <div class="pwa-banner-copy">
+      <strong id="pwaBannerTitle">Pasang Our Little World</strong>
+      <span id="pwaBannerDesc">Akses instan dari layar utama HP tanpa browser.</span>
+    </div>
+    <div class="pwa-banner-actions">
+      <button type="button" id="pwaInstallActionBtn" class="pwa-install-btn" onclick="promptPwaInstall()">Pasang</button>
+      <button type="button" class="pwa-dismiss-btn" aria-label="Tutup banner instalasi" onclick="dismissPwaInstallBanner()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <?!= include('js'); ?>
 </body>
 </html>
