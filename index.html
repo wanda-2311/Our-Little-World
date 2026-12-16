@@ -1837,6 +1837,8 @@
       }, 3400);
     }
 
+    var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzxfHWgrzVPJYOn4hsZloDNOxs543eGj4HQiVOEVv3ipgfws8yJCcF1ysXWFxFEooW_/exec';
+
     function runServer(fnName, args) {
       // Mode 1: Berjalan langsung di dalam Google Apps Script Web App
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -1855,18 +1857,23 @@
         });
       }
 
-      // Mode 2: Berjalan di Vercel (via Serverless Proxy /api/gas -> Google Apps Script)
-      return fetch('/api/gas', {
+      // Mode 2: Koneksi langsung dari Vercel/Browser ke Google Apps Script (tanpa folder /api & tanpa API Key)
+      return fetch(GAS_WEBAPP_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
         body: JSON.stringify({ action: fnName, payload: args })
       }).then(function (resp) {
         return resp.text().then(function (text) {
+          var trimmed = String(text || '').trim();
+          if (!trimmed || trimmed.charAt(0) === '<') {
+            throw new Error('Google Apps Script mengembalikan halaman HTML, bukan JSON. Pastikan Code.gs sudah di-deploy versi terbaru dengan akses "Siapa saja (Anyone)".');
+          }
           var parsed = null;
           try {
-            parsed = JSON.parse(text);
+            parsed = JSON.parse(trimmed);
           } catch (e) {
-            throw new Error('Respon server tidak valid. Pastikan aplikasi dijalankan melalui Vercel (bukan file HTML lokal).');
+            throw new Error('Respon dari Google Apps Script tidak valid JSON.');
           }
           if (!resp.ok || (parsed && parsed.success === false)) {
             throw new Error((parsed && parsed.error) ? parsed.error : ('Permintaan gagal (HTTP ' + resp.status + ').'));
@@ -1874,7 +1881,7 @@
           return parsed;
         });
       }).catch(function (err) {
-        var msg = (err && err.message) ? err.message : 'Gagal terhubung ke server.';
+        var msg = (err && err.message) ? err.message : 'Gagal terhubung ke Google Sheets.';
         throw new Error(msg);
       });
     }
@@ -3073,13 +3080,6 @@
         '</form>';
 
       openModal(html);
-
-      if (!isEdit) {
-        runServer('getNextEntityId', 'TABUNGAN').then(function (r) {
-          var idInput = document.getElementById('tabId');
-          if (idInput && r && r.nextId) idInput.value = r.nextId;
-        }).catch(function () {});
-      }
     }
 
     function submitMutasiTabungan(ev) {
@@ -3647,13 +3647,6 @@
           '<button class="btn ' + (okBtnClass || 'btn-primary') + '" type="button" id="btnConfirmOk" style="flex:1.4;" onclick="executeConfirmAction()">' + esc(okLabel || 'Konfirmasi') + '</button>' +
         '</div>';
       openModal(html);
-
-      if (!isEdit) {
-        runServer('getNextEntityId', 'TABUNGAN').then(function (r) {
-          var idInput = document.getElementById('tabId');
-          if (idInput && r && r.nextId) idInput.value = r.nextId;
-        }).catch(function () {});
-      }
     }
 
     function executeConfirmAction() {

@@ -151,10 +151,10 @@ Seluruh nama tab **tanpa karakter underscore (`_`)** dan dibaca di backend berda
 # ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 
 ## Status Arsitektur & Lingkungan Aktif
-- **Status:** Implementasi v1.2.1 Siap Deploy ke Vercel (Hybrid PWA + Google Sheets, Tanpa API Key).
-- **Platform:** Frontend PWA & Serverless Proxy di **Vercel** (`index.html`, `api/gas.js`, `manifest.json`, `icon.svg`, `vercel.json`) ↔ Backend JSON API di **Google Apps Script** (`code.gs`, `setup.gs`) ↔ Database **Google Sheets**.
-- **Koneksi Proxy:** Cukup 1 Environment Variable di Vercel (`GAS_WEBAPP_URL` berakhiran `/exec`), tanpa `DOMPETKU_API_KEY` (berjalan dengan action whitelist di `code.gs`).
-- **Routing:** Client-Side 5 Halaman Terpisah (`beranda`, `transaksi`, `kalkulator`, `tabungan`, `cicilan`) + In-Memory Cache + Server-Side Search/Filter/Pagination + Dual-Mode RPC (`google.script.run` / `/api/gas`).
+- **Status:** Implementasi v1.2.2 Siap Deploy ke Vercel (Static PWA Langsung ke Google Sheets, Tanpa `/api` & Tanpa API Key).
+- **Platform:** Frontend Static PWA di **Vercel** (`index.html`, `manifest.json`, `icon.svg`, `vercel.json`) ↔ Backend **Google Apps Script** (`code.gs`, `setup.gs`) ↔ Database **Google Sheets**.
+- **Koneksi Data:** Dual-Mode di `index.html` (`google.script.run` saat di GAS, atau `fetch(GAS_WEBAPP_URL)` langsung dengan `Content-Type: text/plain;charset=utf-8` saat di Vercel — tanpa folder `/api`, tanpa API Key, tanpa Environment Variable Vercel).
+- **Routing:** Client-Side 5 Halaman Terpisah (`beranda`, `transaksi`, `kalkulator`, `tabungan`, `cicilan`) + In-Memory Cache + Server-Side Search/Filter/Pagination.
 - **Viewport:** Responsif Penuh (Mobile Fixed Bottom Nav + Desktop Left Sidebar).
 
 ## Skema Kolom Database Terkini (0-Based Index Mapping)
@@ -173,7 +173,8 @@ Seluruh nama tab **tanpa karakter underscore (`_`)** dan dibaca di backend berda
 - **Progress Cicilan:** `PokokPinjaman > 0 ? Math.min(100, Math.round((TotalTerbayar / PokokPinjaman) * 100)) : 100` (berbasis Rupiah riil, anti-LUNAS prematur).
 
 ## Log Pembaruan Resmi
-- **v1.2.1 (2026-12-16):** Penghapusan kewajiban `DOMPETKU_API_KEY` di `code.gs` dan `api/gas.js` sesuai permintaan pengguna agar setup koneksi Vercel ↔ GAS cukup 1 variabel (`GAS_WEBAPP_URL`).
+- **v1.2.2 (2026-12-16):** Penghapusan total folder `/api` (`api/gas.js`), koneksi langsung dari `index.html` ke URL Web App Google Apps Script (CORS-safe `text/plain`, tanpa API Key & tanpa Environment Variable Vercel), serta perbaikan bug `ReferenceError: isEdit` di `openMutasiTabunganModal` dan `openConfirmModal`.
+- **v1.2.1 (2026-12-16):** Penghapusan kewajiban `DOMPETKU_API_KEY` di `code.gs`.
 - **v1.2.0 (2026-12-16):** Persiapan deploy **Vercel** dengan arsitektur Hybrid PWA + Serverless Proxy (`api/gas.js`, `vercel.json`, `manifest.json`, `icon.svg`, `.gitignore`), endpoint JSON `doPost(e)` di `code.gs`, serta Dual-Mode `runServer()` di `index.html`.
 - **v1.1.0 (2026-12-16):** Penambahan pilihan nominal pembayaran cicilan (`1x Angsuran`, `Lunasi Sisa`, `Nominal Bebas`) beserta input tanggal bayar, opsi majukan jatuh tempo, pratinjau sisa & progres langsung, validasi anti-kelebihan bayar, serta pembaruan rumus Progress % & status `LUNAS` berbasis Rupiah (`TotalTerbayar / PokokPinjaman`).
 - **v1.0.0 (2026-12-16):** Implementasi penuh DompetKu (Monolith 3 file: `setup.gs`, `code.gs`, `index.html`) — 5 halaman terpisah (`Beranda`, `Transaksi`, `Kalkulator`, `Tabungan & Dana Darurat`, `Cicilan`), tema Dark Ungu responsif HP + Laptop, Safe Migration, Index-Based Mapping, LockService MAX+1 ID, server-side search/filter/pagination, export CSV, dan sinkronisasi penuh Saldo/Tabungan/Cicilan.
