@@ -1,3 +1,3 @@
-# Log Revisi Aktif — Our Little World
+# Antrean Revisi DompetKu
 
-Status: **Bersih / Selesai** (Revisi 12 — Installable PWA, Mobile Auto-Fit Install Banner & Bottom Dock Mobile Menu telah diterapkan ke Apps Script dan Vercel `public/`, serta tersinkron ke `prd.md`).
+*(Kosong — seluruh revisi v1.2.1 telah diterapkan dan disinkronkan ke Master Context di `prd.md`.)*
