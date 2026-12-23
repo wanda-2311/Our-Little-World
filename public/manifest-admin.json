@@ -1,0 +1,26 @@
+{
+  "name": "Admin Cila Cakeland",
+  "short_name": "Admin Cila",
+  "description": "Portal Manajemen Admin Cila Cakeland — Dashboard pesanan, custom cake, produk, dan struk.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF2F5",
+  "theme_color": "#4A1C24",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

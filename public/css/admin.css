@@ -1,0 +1,886 @@
+/* ============================================================================
+ * CILA CAKELAND — ADMIN PORTAL ("BakeryFlow Pro" Inspired • Pink / Putih / Cokelat)
+ * ============================================================================ */
+
+.admin-portal-body {
+  background: #FAF2F5;
+  color: var(--cocoa-900);
+  min-height: 100vh;
+}
+
+/* --- STANDALONE LOGIN SCREEN --- */
+.admin-login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at top right, #FCE1EB 0%, #FFF5F7 48%, #F8EBF0 100%);
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--white);
+  border: 1px solid var(--pink-200);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 24px 56px rgba(74, 28, 36, 0.14);
+}
+
+.admin-login-banner {
+  background: linear-gradient(135deg, #4A1C24 0%, #6A2835 100%);
+  color: var(--white);
+  padding: 28px 24px 24px;
+  text-align: center;
+  position: relative;
+}
+
+.admin-login-banner img {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 12px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.admin-login-banner h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.admin-login-banner p {
+  font-size: 13px;
+  color: var(--pink-200);
+}
+
+.admin-login-body {
+  padding: 26px 26px 24px;
+}
+
+.admin-back-store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cocoa-600);
+  transition: var(--transition);
+}
+.admin-back-store:hover {
+  color: var(--pink-600);
+}
+
+/* --- PORTAL SHELL (SIDEBAR DEEP COCOA + MAIN WORKSPACE) --- */
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 258px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #4A1C24 0%, #381219 100%);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 110;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 6px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 16px;
+}
+
+.sidebar-brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--pink-300);
+  flex-shrink: 0;
+}
+
+.sidebar-brand-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--white);
+}
+
+.sidebar-brand-tag {
+  font-size: 11px;
+  color: var(--pink-300);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.sidebar-nav-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 245, 247, 0.8);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+}
+
+.sidebar-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--white);
+}
+
+.sidebar-nav-btn.active {
+  background: linear-gradient(90deg, #E05280 0%, #EB6C97 100%);
+  color: var(--white);
+  box-shadow: 0 8px 18px rgba(224, 82, 128, 0.32);
+}
+
+.sidebar-nav-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-nav-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.sidebar-nav-btn.active .sidebar-nav-badge {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.sidebar-nav-chev {
+  opacity: 0.55;
+  display: inline-flex;
+}
+
+/* Kartu Sapaan Pink di Pojok Kiri Bawah Sidebar (Identik Referensi BakeryFlow Pro) */
+.sidebar-greeting-card {
+  margin-top: 18px;
+  background: linear-gradient(155deg, #EC6F98 0%, #C63B68 100%);
+  border-radius: 18px;
+  padding: 16px;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.sidebar-greeting-card::after {
+  content: '';
+  position: absolute;
+  right: -22px;
+  bottom: -22px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.sidebar-greet-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.sidebar-greet-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.sidebar-greet-actions {
+  display: flex;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar-mini-link {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--cocoa-900);
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.sidebar-mini-link:hover {
+  background: var(--white);
+  transform: translateY(-1px);
+}
+
+.sidebar-mini-link.ghost {
+  background: rgba(74, 28, 36, 0.35);
+  color: var(--white);
+}
+.sidebar-mini-link.ghost:hover {
+  background: rgba(74, 28, 36, 0.55);
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+/* --- TOP BAR & MAIN AREA --- */
+.admin-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pink-200);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-toggle-btn {
+  display: none;
+}
+
+.topbar-search {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+
+.topbar-search input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--pink-200);
+  background: #FFF9FB;
+  font-size: 13.5px;
+  transition: var(--transition);
+}
+
+.topbar-search input:focus {
+  border-color: var(--pink-500);
+  background: var(--white);
+  outline: none;
+}
+
+.topbar-search .search-ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cocoa-500);
+  pointer-events: none;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.topbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  background: var(--pink-50);
+  border: 1px solid var(--pink-200);
+}
+
+.topbar-profile img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--cocoa-900);
+}
+
+.topbar-profile-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cocoa-900);
+  line-height: 1.15;
+}
+
+.topbar-profile-role {
+  font-size: 10.5px;
+  color: var(--cocoa-500);
+}
+
+.admin-content {
+  padding: 22px 24px 36px;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-page-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.8vw, 28px);
+  color: var(--cocoa-900);
+  line-height: 1.2;
+}
+
+.admin-page-sub {
+  font-size: 13.5px;
+  color: var(--cocoa-600);
+  margin-top: 2px;
+}
+
+/* --- ROW 1: 4 KPI METRIC CARDS (Identik Referensi BakeryFlow Pro) --- */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.metric-card {
+  background: var(--white);
+  border: 1px solid var(--pink-200);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 16px rgba(74, 28, 36, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: var(--transition);
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--pink-300);
+}
+
+.metric-info {
+  min-width: 0;
+}
+
+.metric-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cocoa-600);
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: clamp(19px, 2.2vw, 25px);
+  font-weight: 800;
+  color: var(--cocoa-900);
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.metric-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--success-text);
+  margin-top: 5px;
+}
+
+.metric-sub.muted {
+  color: var(--cocoa-500);
+}
+
+.metric-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(74, 28, 36, 0.12);
+}
+
+.metric-circle.pink { background: linear-gradient(135deg, #EC6C97, #D94676); }
+.metric-circle.rose { background: linear-gradient(135deg, #F07AA1, #E05280); }
+.metric-circle.gold { background: linear-gradient(135deg, #EAB354, #C98622); }
+.metric-circle.cocoa { background: linear-gradient(135deg, #6E333E, #4A1C24); }
+
+/* --- ROW 2 & ROW 3: BENTO DASHBOARD WIDGETS --- */
+.dash-bento-mid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr 0.96fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dash-bento-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 0.95fr;
+  gap: 16px;
+}
+
+.dash-card {
+  background: var(--white);
+  border: 1px solid var(--pink-200);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 16px rgba(74, 28, 36, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.dash-card-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--cocoa-900);
+}
+
+.dash-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--pink-600);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.dash-link-btn:hover { text-decoration: underline; }
+
+/* Revenue SVG Chart */
+.chart-wrap {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Compact List Rows (Recent Orders, Top Products, Low Stock) */
+.dash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.dash-list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #FFFBFD;
+  border: 1px solid var(--pink-100);
+  transition: var(--transition);
+}
+
+.dash-list-row.clickable {
+  cursor: pointer;
+}
+.dash-list-row.clickable:hover {
+  background: var(--pink-50);
+  border-color: var(--pink-300);
+}
+
+.dash-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-row-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cocoa-900);
+  line-height: 1.3;
+}
+
+.dash-row-sub {
+  font-size: 11.5px;
+  color: var(--cocoa-500);
+}
+
+/* Production Schedule Timeline */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  padding-left: 16px;
+}
+
+.schedule-list::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--pink-200);
+}
+
+.schedule-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.schedule-item::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink-500);
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 2px var(--pink-200);
+}
+
+/* Donut Chart Widget */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex: 1;
+  padding: 6px 0;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Today's Highlights Pink Card (Pojok Kanan Bawah Identik Referensi!) */
+.highlights-card {
+  background: linear-gradient(155deg, #E85D8B 0%, #BC3462 100%);
+  color: var(--white);
+  border: none;
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 12px 28px rgba(198, 59, 104, 0.28);
+}
+
+.highlights-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.highlights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.highlight-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.highlight-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* --- TABEL RESPONSIF & FLUID TYPOGRAPHY (Anti-Teks Kepotong) --- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--white);
+  border: 1px solid var(--pink-200);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(74, 28, 36, 0.04);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(11.5px, 1.6vw, 13.5px);
+}
+
+.data-table th {
+  background: var(--pink-50);
+  color: var(--cocoa-900);
+  font-weight: 700;
+  text-align: left;
+  padding: 13px 13px;
+  border-bottom: 1.5px solid var(--pink-200);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--pink-100);
+  vertical-align: top;
+  color: var(--cocoa-900);
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.data-table tbody tr {
+  transition: var(--transition);
+}
+
+.data-table tbody tr:hover {
+  background: #FFF9FB;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cell-mono {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.92em;
+}
+
+.cell-sub {
+  display: block;
+  font-size: 0.88em;
+  color: var(--cocoa-600);
+  margin-top: 2px;
+}
+
+.thumb-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--pink-200);
+  background: var(--pink-50);
+  flex-shrink: 0;
+}
+
+.action-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--pink-200);
+  background: var(--white);
+  color: var(--cocoa-900);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.mini-btn:hover {
+  background: var(--pink-50);
+  border-color: var(--pink-400);
+}
+
+.mini-btn.primary {
+  background: var(--cocoa-900);
+  color: var(--white);
+  border-color: var(--cocoa-900);
+}
+.mini-btn.primary:hover { background: var(--pink-600); border-color: var(--pink-600); }
+
+.mini-btn.danger {
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+.mini-btn.danger:hover { background: #F9D6DC; }
+
+.mini-btn.success {
+  color: var(--success-text);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+/* --- RESPONSIVE BREAKPOINTS (TABLET & MOBILE DRAWER) --- */
+@media (max-width: 1180px) {
+  .dash-bento-mid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dash-bento-bottom {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 980px) {
+  .sidebar-toggle-btn {
+    display: inline-flex;
+  }
+  .admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-105%);
+    box-shadow: var(--shadow-lg);
+  }
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 28, 36, 0.48);
+    backdrop-filter: blur(2px);
+    z-index: 100;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .admin-topbar {
+    padding: 0 14px;
+  }
+  .admin-content {
+    padding: 16px 14px 32px;
+  }
+  .topbar-profile-text {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .dash-bento-mid,
+  .dash-bento-bottom {
+    grid-template-columns: 1fr;
+  }
+  .metric-card {
+    padding: 14px;
+  }
+  .metric-circle {
+    width: 38px;
+    height: 38px;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 9px 8px;
+  }
+}

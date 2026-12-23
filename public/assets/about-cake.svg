@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <radialGradient id="abg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FCE4EC"/>
+      <stop offset="100%" stop-color="#FFF5F7"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" rx="300" fill="url(#abg)"/>
+  <ellipse cx="300" cy="458" rx="180" ry="26" fill="#4A1C24" fill-opacity="0.1"/>
+  <!-- Stand -->
+  <path d="M262 426 L338 426 L326 456 L274 456 Z" fill="#FFFFFF" stroke="#EBC8D4" stroke-width="2"/>
+  <ellipse cx="300" cy="422" rx="178" ry="26" fill="#FFFFFF" stroke="#EBC8D4" stroke-width="2"/>
+  <!-- Chocolate Sponge Cake -->
+  <path d="M168 258 L168 408 C168 428 432 428 432 408 L432 258 Z" fill="#5C2830"/>
+  <!-- Pink Cream Filling Layer -->
+  <path d="M168 332 C220 348 380 348 432 332 L432 350 C380 366 220 366 168 350 Z" fill="#FADCE6"/>
+  <!-- Dark Ganache Drip -->
+  <path d="M168 258 C168 278 432 278 432 258 L432 288 C416 288 416 322 402 322 C388 322 388 290 370 290 C352 290 352 336 336 336 C320 336 320 290 300 290 C280 290 280 328 264 328 C248 328 248 290 230 290 C212 290 212 332 198 332 C184 332 184 294 168 294 Z" fill="#3B151B"/>
+  <ellipse cx="300" cy="258" rx="132" ry="24" fill="#4A1C24"/>
+  <!-- Top Berries & Pink Macarons -->
+  <ellipse cx="242" cy="240" rx="28" ry="14" fill="#F4A4C0"/>
+  <ellipse cx="242" cy="233" rx="28" ry="10" fill="#FADCE6"/>
+  <ellipse cx="358" cy="240" rx="28" ry="14" fill="#E05280"/>
+  <ellipse cx="358" cy="233" rx="28" ry="10" fill="#F4B4CA"/>
+  <path d="M278 232 C278 202 322 202 322 232 C322 250 308 260 300 260 C292 260 278 250 278 232 Z" fill="#D93864"/>
+  <path d="M290 208 L300 196 L310 208 L300 214 Z" fill="#2D7A4F"/>
+  <circle cx="275" cy="252" r="10" fill="#4A1C24"/>
+  <circle cx="326" cy="252" r="10" fill="#4A1C24"/>
+  <path d="M134 184 L140 198 L154 204 L140 210 L134 224 L128 210 L114 204 L128 198 Z" fill="#E05280" fill-opacity="0.5"/>
+  <path d="M466 172 L471 184 L483 189 L471 194 L466 206 L461 194 L449 189 L461 184 Z" fill="#4A1C24" fill-opacity="0.35"/>
+</svg>

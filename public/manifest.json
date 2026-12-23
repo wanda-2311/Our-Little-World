@@ -1,0 +1,27 @@
+{
+  "name": "Cila Cakeland — Delicious Homemade Cake",
+  "short_name": "Cila Cakeland",
+  "description": "Toko kue homemade Cila Cakeland. Pesan kue siap saji atau request custom cake, Pick Up & Delivery, COD & QRIS.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF5F7",
+  "theme_color": "#E05280",
+  "lang": "id",
+  "categories": ["food", "shopping"],
+  "icons": [
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

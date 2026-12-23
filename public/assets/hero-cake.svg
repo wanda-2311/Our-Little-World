@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF5F7"/>
+      <stop offset="100%" stop-color="#FCE4EC"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="55%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#FADCE6" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFF5F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cakePink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F9B8CE"/>
+      <stop offset="100%" stop-color="#E87DA3"/>
+    </linearGradient>
+    <linearGradient id="choco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B2D36"/>
+      <stop offset="100%" stop-color="#4A1C24"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="540" rx="28" fill="url(#bg)"/>
+  <circle cx="430" cy="270" r="230" fill="url(#glow)"/>
+  <!-- Plate shadow -->
+  <ellipse cx="420" cy="432" rx="215" ry="28" fill="#4A1C24" fill-opacity="0.1"/>
+  <!-- Cake Stand -->
+  <path d="M365 405 L475 405 L455 432 L385 432 Z" fill="#FFFFFF" stroke="#EBC8D4" stroke-width="2"/>
+  <ellipse cx="420" cy="396" rx="210" ry="30" fill="#FFFFFF" stroke="#EBC8D4" stroke-width="2"/>
+  <ellipse cx="420" cy="393" rx="185" ry="20" fill="#FFF8FA"/>
+  <!-- Bottom Tier -->
+  <path d="M265 265 L265 380 C265 402 575 402 575 380 L575 265 Z" fill="url(#cakePink)"/>
+  <ellipse cx="420" cy="265" rx="155" ry="26" fill="#FCE0EA"/>
+  <!-- Cream Stripes -->
+  <path d="M265 318 C320 336 520 336 575 318 L575 335 C520 353 320 353 265 335 Z" fill="#FFFFFF" fill-opacity="0.72"/>
+  <!-- Chocolate Drip -->
+  <path d="M265 265 C265 288 575 288 575 265 L575 292 C558 292 558 325 544 325 C530 325 530 296 512 296 C494 296 494 340 478 340 C462 340 462 294 440 294 C418 294 418 330 402 330 C386 330 386 294 364 294 C342 294 342 338 326 338 C310 338 310 296 292 296 C278 296 278 314 265 314 Z" fill="url(#choco)"/>
+  <ellipse cx="420" cy="265" rx="155" ry="24" fill="#5A222B"/>
+  <!-- Top Tier -->
+  <path d="M322 176 L322 256 C322 272 518 272 518 256 L518 176 Z" fill="#FFFDFD" stroke="#F4D3DF" stroke-width="2"/>
+  <ellipse cx="420" cy="176" rx="98" ry="18" fill="#FFFFFF"/>
+  <!-- Pink Buttercream Swirls & Berries -->
+  <circle cx="360" cy="168" r="18" fill="#F4A4C0"/>
+  <circle cx="390" cy="162" r="20" fill="#FADCE6"/>
+  <circle cx="420" cy="158" r="22" fill="#F4A4C0"/>
+  <circle cx="450" cy="162" r="20" fill="#FADCE6"/>
+  <circle cx="480" cy="168" r="18" fill="#F4A4C0"/>
+  <!-- Strawberries -->
+  <path d="M402 150 C402 128 438 128 438 150 C438 164 426 172 420 172 C414 172 402 164 402 150 Z" fill="#D93864"/>
+  <path d="M412 132 L420 122 L428 132 L420 136 Z" fill="#2D7A4F"/>
+  <path d="M352 162 C352 146 376 146 376 162 C376 172 368 178 364 178 C360 178 352 172 352 162 Z" fill="#E05280"/>
+  <path d="M464 162 C464 146 488 146 488 162 C488 172 480 178 476 178 C472 178 464 172 464 162 Z" fill="#E05280"/>
+  <!-- Sparkles -->
+  <path d="M210 150 L216 166 L232 172 L216 178 L210 194 L204 178 L188 172 L204 166 Z" fill="#E05280" fill-opacity="0.55"/>
+  <path d="M615 128 L619 138 L629 142 L619 146 L615 156 L611 146 L601 142 L611 138 Z" fill="#4A1C24" fill-opacity="0.35"/>
+  <path d="M640 280 L645 292 L657 297 L645 302 L640 314 L635 302 L623 297 L635 292 Z" fill="#E05280" fill-opacity="0.45"/>
+</svg>

@@ -1,0 +1,118 @@
+/* ============================================================================
+ * CILA CAKELAND — DESIGN TOKENS (Primary Pink, Secondary Putih, Accent Cokelat)
+ * ============================================================================ */
+
+:root {
+  /* Primary Pink */
+  --pink-50: #FFF5F7;
+  --pink-100: #FDE7EE;
+  --pink-200: #FADCE6;
+  --pink-300: #F4B4CA;
+  --pink-400: #EC82A6;
+  --pink-500: #E05280;
+  --pink-600: #C63B68;
+
+  /* Secondary Putih */
+  --white: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-soft: #FFF9FA;
+
+  /* Accent Cokelat (Selaras Logo Cila Cakeland) */
+  --cocoa-900: #4A1C24;
+  --cocoa-800: #5E2930;
+  --cocoa-700: #6E363D;
+  --cocoa-600: #7A4E52;
+  --cocoa-500: #93696E;
+  --cocoa-300: #D8BCC0;
+
+  /* Status Semantik */
+  --success-bg: #EAF8F0;
+  --success-border: #B5E6CA;
+  --success-text: #157347;
+  --warning-bg: #FEF5E6;
+  --warning-border: #F7D8A1;
+  --warning-text: #9C5A08;
+  --danger-bg: #FDECEE;
+  --danger-border: #F5BDC6;
+  --danger-text: #B4233C;
+  --info-bg: #EFF4FF;
+  --info-border: #C7D7FE;
+  --info-text: #274B9F;
+
+  /* Tipografi */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* Radius & Elevation */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 2px 8px rgba(74, 28, 36, 0.04);
+  --shadow-sm: 0 6px 20px rgba(74, 28, 36, 0.06);
+  --shadow-md: 0 14px 36px rgba(74, 28, 36, 0.09);
+  --shadow-lg: 0 22px 54px rgba(74, 28, 36, 0.14);
+
+  /* Layout */
+  --container-max: 1180px;
+  --nav-height: 76px;
+  --transition: all 0.2s ease;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--pink-50);
+  color: var(--cocoa-900);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink-500);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.hidden {
+  display: none !important;
+}
